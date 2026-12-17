@@ -1,0 +1,42 @@
+{
+  "name": "ae-productivity-suite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Adobe After Effects 2024-2026+ CEP Productivity Suite and Local AE MCP Bridge",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && npm run build:jsx && npm run build:win32",
+    "build:jsx": "esbuild src/jsx/index.ts --bundle --format=iife --target=es5 --outfile=dist/cep/jsx/index.jsx",
+    "build:win32": "node scripts/build-win32.mjs",
+    "typecheck": "npm run typecheck:ui && npm run typecheck:mcp && npm run typecheck:jsx",
+    "typecheck:ui": "tsc --noEmit -p tsconfig.json",
+    "typecheck:mcp": "tsc --noEmit -p tsconfig.mcp.json",
+    "typecheck:jsx": "tsc --noEmit -p tsconfig.jsx.json",
+    "mcp:start": "tsx src/mcp/mcpServer.ts",
+    "mcp:build": "tsc -p tsconfig.mcp.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ws": "^8.18.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.24.2",
+    "jsdom": "^25.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}

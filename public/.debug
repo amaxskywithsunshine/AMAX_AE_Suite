@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionList>
+  <Extension Id="com.ae.productivity.suite.panel">
+    <HostList>
+      <Host Name="AEFT" Port="8861" />
+    </HostList>
+  </Extension>
+  <Extension Id="com.ae.productivity.suite.fxconsole">
+    <HostList>
+      <Host Name="AEFT" Port="8862" />
+    </HostList>
+  </Extension>
+</ExtensionList>

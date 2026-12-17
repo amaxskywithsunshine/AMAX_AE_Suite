@@ -1,0 +1,10 @@
+﻿node_modules/
+dist/
+*.log
+npm-debug.log*
+.env
+.env.*
+*.tmp
+*.lock
+Thumbs.db
+.DS_Store
