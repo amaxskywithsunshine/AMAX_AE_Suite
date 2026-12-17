@@ -949,12 +949,12 @@ export function captureFxSnapshot(): string {
         }
 
         var matchName = typeof fx.matchName === 'string' ? fx.matchName : '';
-        var fxName =
-          typeof fx.name === 'string' && fx.name.length > 0
-            ? fx.name
-            : matchName.length > 0
-              ? matchName
-              : 'Effect ' + String(i);
+        var fxName = 'Effect ' + String(i);
+        if (typeof fx.name === 'string' && fx.name.length > 0) {
+          fxName = fx.name;
+        } else if (matchName.length > 0) {
+          fxName = matchName;
+        }
         var enabled = typeof fx.enabled === 'boolean' ? fx.enabled : true;
 
         var params: FxSnapshotParam[] = [];
@@ -984,12 +984,12 @@ export function captureFxSnapshot(): string {
               continue;
             }
             var paramMatch = typeof prop.matchName === 'string' ? prop.matchName : '';
-            var paramName =
-              typeof prop.name === 'string' && prop.name.length > 0
-                ? prop.name
-                : paramMatch.length > 0
-                  ? paramMatch
-                  : 'Param ' + String(p);
+            var paramName = 'Param ' + String(p);
+            if (typeof prop.name === 'string' && prop.name.length > 0) {
+              paramName = prop.name;
+            } else if (paramMatch.length > 0) {
+              paramName = paramMatch;
+            }
             params.push({
               index: p,
               matchName: paramMatch,

@@ -1138,8 +1138,12 @@ export function stepCti(direction: number, unit: CtiStepUnit): string {
       typeof comp.time === 'number' && !isNaN(comp.time) ? comp.time : 0;
 
     var dir = direction > 0 ? 1 : -1;
-    var delta =
-      unit === 'frame' ? frameDuration : unit === 'ten_frames' ? frameDuration * 10 : 1;
+    var delta = 1;
+    if (unit === 'frame') {
+      delta = frameDuration;
+    } else if (unit === 'ten_frames') {
+      delta = frameDuration * 10;
+    }
     var nextTime = previousTime + dir * delta;
     if (nextTime < 0) {
       nextTime = 0;
@@ -1273,12 +1277,12 @@ export function trimLayersToWorkArea(): string {
       var comp = requireActiveComp(aeApp);
       var selected = requireSelectedLayers(comp);
       var workStart = typeof comp.workAreaStart === 'number' ? comp.workAreaStart : 0;
-      var workDuration =
-        typeof comp.workAreaDuration === 'number'
-          ? comp.workAreaDuration
-          : typeof comp.duration === 'number'
-            ? comp.duration
-            : 0;
+      var workDuration = 0;
+      if (typeof comp.workAreaDuration === 'number') {
+        workDuration = comp.workAreaDuration;
+      } else if (typeof comp.duration === 'number') {
+        workDuration = comp.duration;
+      }
       var workEnd = workStart + workDuration;
 
       for (var i = 0; i < selected.length; i++) {
@@ -2067,12 +2071,12 @@ export function captureFrame(options?: CaptureFrameOptions): string {
       typeof comp.frameRate === 'number' && comp.frameRate > 0 ? comp.frameRate : 24;
     var frameDuration = 1 / frameRate;
 
-    var requestedTime =
-      options && typeof options.time === 'number'
-        ? options.time
-        : typeof comp.time === 'number'
-          ? comp.time
-          : 0;
+    var requestedTime = 0;
+    if (options && typeof options.time === 'number') {
+      requestedTime = options.time;
+    } else if (typeof comp.time === 'number') {
+      requestedTime = comp.time;
+    }
 
     if (isNaN(requestedTime) || requestedTime < 0 || requestedTime > duration) {
       throw new Error(

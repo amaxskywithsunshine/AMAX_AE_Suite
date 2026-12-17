@@ -13,13 +13,13 @@ import {
   requireSelectedLayers,
   trimStr,
   withUndoGroup,
-  writePropValue
-} from './aeUtils';
+  writePropValue,
+} from "./aeUtils";
 
 declare var PropertyValueType: any;
 declare var PropertyType: any;
 
-export type RandomizerMode = 'transform' | 'effect' | 'gradient';
+export type RandomizerMode = "transform" | "effect" | "gradient";
 
 export interface RandomizerResultData {
   mode: RandomizerMode;
@@ -30,15 +30,15 @@ export interface RandomizerResultData {
 }
 
 export type TransformTarget =
-  | 'size_scale'
-  | 'position'
-  | 'opacity'
-  | 'rotation'
-  | 'orientation'
-  | 'anchor_point';
+  | "size_scale"
+  | "position"
+  | "opacity"
+  | "rotation"
+  | "orientation"
+  | "anchor_point";
 
-export type RandomValueMode = 'set' | 'offset';
-export type SizeTargetKind = 'scale' | 'shape_size' | 'both';
+export type RandomValueMode = "set" | "offset";
+export type SizeTargetKind = "scale" | "shape_size" | "both";
 
 export interface AxisRangeOption {
   enabled?: boolean;
@@ -89,15 +89,15 @@ export interface GradientStop {
   hex: string;
 }
 
-export type GradientSamplingMode = 'smooth' | 'stops_only' | 'spread';
+export type GradientSamplingMode = "smooth" | "stops_only" | "spread";
 export type GradientTarget =
-  | 'selected_color_props'
-  | 'shape_layers'
-  | 'text_layers'
-  | 'other_layers';
-export type ShapeColorScope = 'fill' | 'stroke' | 'both';
-export type ShapeColorGranularity = 'per_layer' | 'per_group';
-export type OtherLayerColorMode = 'fill_effect' | 'solid_source';
+  | "selected_color_props"
+  | "shape_layers"
+  | "text_layers"
+  | "other_layers";
+export type ShapeColorScope = "fill" | "stroke" | "both";
+export type ShapeColorGranularity = "per_layer" | "per_group";
+export type OtherLayerColorMode = "fill_effect" | "solid_source";
 
 export interface RandomGradientOptions {
   stops: GradientStop[];
@@ -147,9 +147,9 @@ interface ParsedGradientStop {
 // so unsigned 32-bit truncation via >>> 0 stays exact and deterministic.
 function createSeededRng(seedInput?: number): SeededRng {
   var resolvedSeed =
-    typeof seedInput === 'number' && isFinite(seedInput)
-      ? (Math.floor(seedInput) >>> 0)
-      : ((nowMs() >>> 0) || 123456789);
+    typeof seedInput === "number" && isFinite(seedInput)
+      ? Math.floor(seedInput) >>> 0
+      : nowMs() >>> 0 || 123456789;
   var state = resolvedSeed === 0 ? 0x6d2b79f5 : resolvedSeed;
 
   function next(): number {
@@ -159,7 +159,7 @@ function createSeededRng(seedInput?: number): SeededRng {
 
   return {
     seed: resolvedSeed,
-    next: next
+    next: next,
   };
 }
 
@@ -191,11 +191,11 @@ function containsString(list: string[], target: string): boolean {
 }
 
 function isFiniteNum(val: any): boolean {
-  return typeof val === 'number' && isFinite(val);
+  return typeof val === "number" && isFinite(val);
 }
 
 function toFiniteNum(val: any, fallback: number): number {
-  return typeof val === 'number' && isFinite(val) ? val : fallback;
+  return typeof val === "number" && isFinite(val) ? val : fallback;
 }
 
 function clamp01(val: number): number {
@@ -205,23 +205,27 @@ function clamp01(val: number): number {
 }
 
 function getLayerDisplayName(layer: any): string {
-  if (layer && typeof layer.name === 'string' && layer.name.length > 0) {
+  if (layer && typeof layer.name === "string" && layer.name.length > 0) {
     return layer.name;
   }
-  if (layer && typeof layer.index === 'number') {
-    return 'Layer ' + String(layer.index);
+  if (layer && typeof layer.index === "number") {
+    return "Layer " + String(layer.index);
   }
-  return 'Layer';
+  return "Layer";
 }
 
 // Normalizes a [min, max] interval and swaps reversed bounds with a single warning.
-function resolveRange(rawMin: any, rawMax: any, warnings: string[]): NumericRange {
+function resolveRange(
+  rawMin: any,
+  rawMax: any,
+  warnings: string[],
+): NumericRange {
   var min = toFiniteNum(rawMin, 0);
   var max = toFiniteNum(rawMax, 0);
   if (min > max) {
     addUniqueWarning(
       warnings,
-      'Swapped min/max range (' + String(min) + ' > ' + String(max) + ')'
+      "Swapped min/max range (" + String(min) + " > " + String(max) + ")",
     );
     var tmp = min;
     min = max;
@@ -238,33 +242,33 @@ function sampleRange(rng: () => number, min: number, max: number): number {
 }
 
 function matchesPropertyValueType(prop: any, keyName: string): boolean {
-  if (typeof PropertyValueType === 'undefined' || !PropertyValueType || !prop) {
+  if (typeof PropertyValueType === "undefined" || !PropertyValueType || !prop) {
     return false;
   }
   var enumVal = PropertyValueType[keyName];
-  return typeof enumVal !== 'undefined' && prop.propertyValueType === enumVal;
+  return typeof enumVal !== "undefined" && prop.propertyValueType === enumVal;
 }
 
 function matchesPropertyType(prop: any, keyName: string): boolean {
-  if (typeof PropertyType === 'undefined' || !PropertyType || !prop) {
+  if (typeof PropertyType === "undefined" || !PropertyType || !prop) {
     return false;
   }
   var enumVal = PropertyType[keyName];
-  return typeof enumVal !== 'undefined' && prop.propertyType === enumVal;
+  return typeof enumVal !== "undefined" && prop.propertyType === enumVal;
 }
 
 function isColorProperty(prop: any): boolean {
   if (!prop) {
     return false;
   }
-  if (matchesPropertyValueType(prop, 'COLOR')) {
+  if (matchesPropertyValueType(prop, "COLOR")) {
     return true;
   }
-  var mn = typeof prop.matchName === 'string' ? prop.matchName : '';
+  var mn = typeof prop.matchName === "string" ? prop.matchName : "";
   return (
-    mn === 'ADBE Vector Fill Color' ||
-    mn === 'ADBE Vector Stroke Color' ||
-    mn === 'ADBE Fill-0002'
+    mn === "ADBE Vector Fill Color" ||
+    mn === "ADBE Vector Stroke Color" ||
+    mn === "ADBE Fill-0002"
   );
 }
 
@@ -272,23 +276,23 @@ function isOpacityProperty(prop: any): boolean {
   if (!prop) {
     return false;
   }
-  return prop.matchName === 'ADBE Opacity' || prop.name === 'Opacity';
+  return prop.matchName === "ADBE Opacity" || prop.name === "Opacity";
 }
 
 // Clamps scalar or vector values to AE host property limits (and fallback opacity/color bounds).
 function clampPropValue(prop: any, value: any): any {
-  if (typeof value === 'number') {
+  if (typeof value === "number") {
     var scalar = isFinite(value) ? value : 0;
     try {
       if (prop && prop.hasMin === true) {
         var minV = isArray(prop.minValue) ? prop.minValue[0] : prop.minValue;
-        if (typeof minV === 'number' && !isNaN(minV) && scalar < minV) {
+        if (typeof minV === "number" && !isNaN(minV) && scalar < minV) {
           scalar = minV;
         }
       }
       if (prop && prop.hasMax === true) {
         var maxV = isArray(prop.maxValue) ? prop.maxValue[0] : prop.maxValue;
-        if (typeof maxV === 'number' && !isNaN(maxV) && scalar > maxV) {
+        if (typeof maxV === "number" && !isNaN(maxV) && scalar > maxV) {
           scalar = maxV;
         }
       }
@@ -312,11 +316,15 @@ function clampPropValue(prop: any, value: any): any {
         var pMin = prop.minValue;
         if (isArray(pMin)) {
           for (var a = 0; a < out.length && a < pMin.length; a++) {
-            if (typeof pMin[a] === 'number' && !isNaN(pMin[a]) && out[a] < pMin[a]) {
+            if (
+              typeof pMin[a] === "number" &&
+              !isNaN(pMin[a]) &&
+              out[a] < pMin[a]
+            ) {
               out[a] = pMin[a];
             }
           }
-        } else if (typeof pMin === 'number' && !isNaN(pMin)) {
+        } else if (typeof pMin === "number" && !isNaN(pMin)) {
           for (var b = 0; b < out.length; b++) {
             if (out[b] < pMin) {
               out[b] = pMin;
@@ -328,11 +336,15 @@ function clampPropValue(prop: any, value: any): any {
         var pMax = prop.maxValue;
         if (isArray(pMax)) {
           for (var c = 0; c < out.length && c < pMax.length; c++) {
-            if (typeof pMax[c] === 'number' && !isNaN(pMax[c]) && out[c] > pMax[c]) {
+            if (
+              typeof pMax[c] === "number" &&
+              !isNaN(pMax[c]) &&
+              out[c] > pMax[c]
+            ) {
               out[c] = pMax[c];
             }
           }
-        } else if (typeof pMax === 'number' && !isNaN(pMax)) {
+        } else if (typeof pMax === "number" && !isNaN(pMax)) {
           for (var d = 0; d < out.length; d++) {
             if (out[d] > pMax) {
               out[d] = pMax;
@@ -360,24 +372,28 @@ function applyPropMutation(
   compTime: number,
   keyMode: boolean,
   computeNextValue: (curVal: any, keyIndex: number, numKeys: number) => any,
-  warnings: string[]
+  warnings: string[],
 ): boolean {
   if (!prop || prop.canSetValue === false) {
     return false;
   }
   try {
-    var numKeys = typeof prop.numKeys === 'number' ? prop.numKeys : 0;
+    var numKeys = typeof prop.numKeys === "number" ? prop.numKeys : 0;
     if (keyMode === true && numKeys > 0) {
       for (var k = 1; k <= numKeys; k++) {
-        var keyTime = typeof prop.keyTime === 'function' ? prop.keyTime(k) : compTime;
+        var keyTime =
+          typeof prop.keyTime === "function" ? prop.keyTime(k) : compTime;
         var curKeyVal =
-          typeof prop.keyValue === 'function'
+          typeof prop.keyValue === "function"
             ? prop.keyValue(k)
             : readPropValue(prop, keyTime);
-        var nextKeyVal = clampPropValue(prop, computeNextValue(curKeyVal, k, numKeys));
-        if (typeof prop.setValueAtKey === 'function') {
+        var nextKeyVal = clampPropValue(
+          prop,
+          computeNextValue(curKeyVal, k, numKeys),
+        );
+        if (typeof prop.setValueAtKey === "function") {
           prop.setValueAtKey(k, nextKeyVal);
-        } else if (typeof prop.setValueAtTime === 'function') {
+        } else if (typeof prop.setValueAtTime === "function") {
           prop.setValueAtTime(keyTime, nextKeyVal);
         } else {
           writePropValue(prop, keyTime, nextKeyVal);
@@ -392,11 +408,11 @@ function applyPropMutation(
     return true;
   } catch (err) {
     var propLabel =
-      prop && typeof prop.name === 'string' && prop.name.length > 0
+      prop && typeof prop.name === "string" && prop.name.length > 0
         ? prop.name
-        : 'Property';
+        : "Property";
     var info = formatError(err);
-    addUniqueWarning(warnings, propLabel + ': ' + info.message);
+    addUniqueWarning(warnings, propLabel + ": " + info.message);
     return false;
   }
 }
@@ -409,9 +425,9 @@ function sampleValueOrDelta(
   sharedMin: any,
   sharedMax: any,
   sharedDelta: any,
-  warnings: string[]
+  warnings: string[],
 ): number {
-  if (valueMode === 'offset') {
+  if (valueMode === "offset") {
     if (axisOpt && isFiniteNum(axisOpt.delta)) {
       var axisD = Math.abs(axisOpt.delta as number);
       return sampleRange(rng, -axisD, axisD);
@@ -420,7 +436,7 @@ function sampleValueOrDelta(
       var axisRange = resolveRange(
         isFiniteNum(axisOpt.min) ? axisOpt.min : sharedMin,
         isFiniteNum(axisOpt.max) ? axisOpt.max : sharedMax,
-        warnings
+        warnings,
       );
       return sampleRange(rng, axisRange.min, axisRange.max);
     }
@@ -450,7 +466,7 @@ function computeNextScalar(
   sharedMin: any,
   sharedMax: any,
   sharedDelta: any,
-  warnings: string[]
+  warnings: string[],
 ): number {
   var sampled = sampleValueOrDelta(
     rng,
@@ -459,17 +475,20 @@ function computeNextScalar(
     sharedMin,
     sharedMax,
     sharedDelta,
-    warnings
+    warnings,
   );
-  if (valueMode === 'offset') {
+  if (valueMode === "offset") {
     var base = isFiniteNum(curVal) ? curVal : defaultCur;
     return base + sampled;
   }
   return sampled;
 }
 
-function getAxisEnabled(axisOpt: AxisRangeOption | undefined, defaultEnabled: boolean): boolean {
-  if (axisOpt && typeof axisOpt.enabled === 'boolean') {
+function getAxisEnabled(
+  axisOpt: AxisRangeOption | undefined,
+  defaultEnabled: boolean,
+): boolean {
+  if (axisOpt && typeof axisOpt.enabled === "boolean") {
     return axisOpt.enabled;
   }
   return defaultEnabled;
@@ -482,16 +501,23 @@ function readNumElement(arr: any, idx: number, fallback: number): number {
   return fallback;
 }
 
-function collectShapeSizePropsRecursive(node: any, outProps: any[], depth: number): void {
+function collectShapeSizePropsRecursive(
+  node: any,
+  outProps: any[],
+  depth: number,
+): void {
   if (!node || depth > 16) {
     return;
   }
-  var mn = typeof node.matchName === 'string' ? node.matchName : '';
-  if (mn === 'ADBE Vector Rect Size' || mn === 'ADBE Vector Ellipse Size') {
+  var mn = typeof node.matchName === "string" ? node.matchName : "";
+  if (mn === "ADBE Vector Rect Size" || mn === "ADBE Vector Ellipse Size") {
     outProps.push(node);
     return;
   }
-  if (typeof node.numProperties === 'number' && typeof node.property === 'function') {
+  if (
+    typeof node.numProperties === "number" &&
+    typeof node.property === "function"
+  ) {
     for (var i = 1; i <= node.numProperties; i++) {
       var child = node.property(i);
       if (child) {
@@ -511,12 +537,12 @@ function mutateSizeScaleOnLayer(
   sharedMax: number,
   sharedDelta: any,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): { applied: number; skipped: number } {
   var sizeTarget: SizeTargetKind =
-    options.sizeTarget === 'shape_size' || options.sizeTarget === 'both'
+    options.sizeTarget === "shape_size" || options.sizeTarget === "both"
       ? options.sizeTarget
-      : 'scale';
+      : "scale";
   var uniform = Boolean(options.uniform === true);
   var axes = options.axes;
   var xOn = getAxisEnabled(axes ? axes.x : undefined, true);
@@ -528,17 +554,23 @@ function mutateSizeScaleOnLayer(
   var layerApplied = 0;
   var layerSkipped = 0;
 
-  if (sizeTarget === 'scale' || sizeTarget === 'both') {
+  if (sizeTarget === "scale" || sizeTarget === "both") {
     var transform = getTransformGroup(layer);
-    var scaleProp = getProp(transform, 'ADBE Scale', 'Scale');
+    var scaleProp = getProp(transform, "ADBE Scale", "Scale");
     if (!scaleProp) {
-      if (sizeTarget === 'scale') {
-        addUniqueWarning(warnings, 'Missing Scale property on layer: ' + layerName);
+      if (sizeTarget === "scale") {
+        addUniqueWarning(
+          warnings,
+          "Missing Scale property on layer: " + layerName,
+        );
         layerSkipped++;
       }
     } else if (!uniform && !xOn && !yOn && (!threeD || !zOn)) {
-      if (sizeTarget === 'scale') {
-        addUniqueWarning(warnings, 'No applicable scale axes enabled for layer: ' + layerName);
+      if (sizeTarget === "scale") {
+        addUniqueWarning(
+          warnings,
+          "No applicable scale axes enabled for layer: " + layerName,
+        );
         layerSkipped++;
       }
     } else {
@@ -549,7 +581,8 @@ function mutateSizeScaleOnLayer(
         function (curVal) {
           var cx = readNumElement(curVal, 0, 100);
           var cy = readNumElement(curVal, 1, 100);
-          var hasZElem = isArray(curVal) && curVal.length >= 3 && isFiniteNum(curVal[2]);
+          var hasZElem =
+            isArray(curVal) && curVal.length >= 3 && isFiniteNum(curVal[2]);
           var cz = hasZElem ? curVal[2] : 100;
 
           if (uniform) {
@@ -560,11 +593,14 @@ function mutateSizeScaleOnLayer(
               sharedMin,
               sharedMax,
               sharedDelta,
-              warnings
+              warnings,
             );
-            var ux = valueMode === 'offset' ? cx + uSample : uSample;
-            var uy = valueMode === 'offset' ? cy + uSample : uSample;
-            var uz = threeD ? (valueMode === 'offset' ? cz + uSample : uSample) : cz;
+            var ux = valueMode === "offset" ? cx + uSample : uSample;
+            var uy = valueMode === "offset" ? cy + uSample : uSample;
+            var uz = cz;
+            if (threeD) {
+              uz = valueMode === "offset" ? cz + uSample : uSample;
+            }
             return threeD || hasZElem ? [ux, uy, uz] : [ux, uy];
           }
 
@@ -578,7 +614,7 @@ function mutateSizeScaleOnLayer(
                 sharedMin,
                 sharedMax,
                 sharedDelta,
-                warnings
+                warnings,
               )
             : cx;
           var ny = yOn
@@ -591,7 +627,7 @@ function mutateSizeScaleOnLayer(
                 sharedMin,
                 sharedMax,
                 sharedDelta,
-                warnings
+                warnings,
               )
             : cy;
           var nz =
@@ -605,32 +641,37 @@ function mutateSizeScaleOnLayer(
                   sharedMin,
                   sharedMax,
                   sharedDelta,
-                  warnings
+                  warnings,
                 )
               : cz;
           return threeD || hasZElem ? [nx, ny, nz] : [nx, ny];
         },
-        warnings
+        warnings,
       );
       if (scaleOk) {
         layerApplied++;
-      } else if (sizeTarget === 'scale') {
+      } else if (sizeTarget === "scale") {
         layerSkipped++;
       }
     }
   }
 
-  if (sizeTarget === 'shape_size' || sizeTarget === 'both') {
+  if (sizeTarget === "shape_size" || sizeTarget === "both") {
     var rootVectors =
-      typeof layer.property === 'function' ? layer.property('ADBE Root Vectors Group') : null;
+      typeof layer.property === "function"
+        ? layer.property("ADBE Root Vectors Group")
+        : null;
     var shapeSizeProps: any[] = [];
     if (rootVectors) {
       collectShapeSizePropsRecursive(rootVectors, shapeSizeProps, 0);
     }
 
     if (shapeSizeProps.length === 0) {
-      if (sizeTarget === 'shape_size') {
-        addUniqueWarning(warnings, 'No shape size properties found on layer: ' + layerName);
+      if (sizeTarget === "shape_size") {
+        addUniqueWarning(
+          warnings,
+          "No shape size properties found on layer: " + layerName,
+        );
         layerSkipped++;
       }
     } else {
@@ -654,9 +695,9 @@ function mutateSizeScaleOnLayer(
                 sharedMin,
                 sharedMax,
                 sharedDelta,
-                warnings
+                warnings,
               );
-              return valueMode === 'offset'
+              return valueMode === "offset"
                 ? [cw + uSample, ch + uSample]
                 : [uSample, uSample];
             }
@@ -670,7 +711,7 @@ function mutateSizeScaleOnLayer(
                   sharedMin,
                   sharedMax,
                   sharedDelta,
-                  warnings
+                  warnings,
                 )
               : cw;
             var nh = yOn
@@ -683,12 +724,12 @@ function mutateSizeScaleOnLayer(
                   sharedMin,
                   sharedMax,
                   sharedDelta,
-                  warnings
+                  warnings,
                 )
               : ch;
             return [nw, nh];
           },
-          warnings
+          warnings,
         );
         if (szOk) {
           layerApplied++;
@@ -699,8 +740,11 @@ function mutateSizeScaleOnLayer(
     }
   }
 
-  if (sizeTarget === 'both' && layerApplied === 0 && layerSkipped === 0) {
-    addUniqueWarning(warnings, 'No writable scale or shape size targets on layer: ' + layerName);
+  if (sizeTarget === "both" && layerApplied === 0 && layerSkipped === 0) {
+    addUniqueWarning(
+      warnings,
+      "No writable scale or shape size targets on layer: " + layerName,
+    );
     layerSkipped = 1;
   }
 
@@ -717,13 +761,16 @@ function mutatePositionOnLayer(
   sharedMax: number,
   sharedDelta: any,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): boolean {
   var layerName = getLayerDisplayName(layer);
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
-    addUniqueWarning(warnings, 'Missing Position property on layer: ' + layerName);
+    addUniqueWarning(
+      warnings,
+      "Missing Position property on layer: " + layerName,
+    );
     return false;
   }
 
@@ -735,14 +782,22 @@ function mutatePositionOnLayer(
   var effectiveZ = threeD && zOn;
 
   if (!xOn && !yOn && !effectiveZ) {
-    addUniqueWarning(warnings, 'No applicable position axes enabled for layer: ' + layerName);
+    addUniqueWarning(
+      warnings,
+      "No applicable position axes enabled for layer: " + layerName,
+    );
     return false;
   }
 
   if (posProp.dimensionsSeparated === true) {
     var sepApplied = false;
     if (xOn) {
-      var xProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_0', 'X Position');
+      var xProp = getSeparatedAxisProp(
+        transform,
+        posProp,
+        "ADBE Position_0",
+        "X Position",
+      );
       if (
         xProp &&
         applyPropMutation(
@@ -759,17 +814,22 @@ function mutatePositionOnLayer(
               sharedMin,
               sharedMax,
               sharedDelta,
-              warnings
+              warnings,
             );
           },
-          warnings
+          warnings,
         )
       ) {
         sepApplied = true;
       }
     }
     if (yOn) {
-      var yProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_1', 'Y Position');
+      var yProp = getSeparatedAxisProp(
+        transform,
+        posProp,
+        "ADBE Position_1",
+        "Y Position",
+      );
       if (
         yProp &&
         applyPropMutation(
@@ -786,10 +846,10 @@ function mutatePositionOnLayer(
               sharedMin,
               sharedMax,
               sharedDelta,
-              warnings
+              warnings,
             );
           },
-          warnings
+          warnings,
         )
       ) {
         sepApplied = true;
@@ -797,7 +857,12 @@ function mutatePositionOnLayer(
     }
     // Never touch ADBE Position_2 when the layer is 2D.
     if (effectiveZ) {
-      var zProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_2', 'Z Position');
+      var zProp = getSeparatedAxisProp(
+        transform,
+        posProp,
+        "ADBE Position_2",
+        "Z Position",
+      );
       if (
         zProp &&
         applyPropMutation(
@@ -814,17 +879,20 @@ function mutatePositionOnLayer(
               sharedMin,
               sharedMax,
               sharedDelta,
-              warnings
+              warnings,
             );
           },
-          warnings
+          warnings,
         )
       ) {
         sepApplied = true;
       }
     }
     if (!sepApplied) {
-      addUniqueWarning(warnings, 'Failed to mutate separated position axes on layer: ' + layerName);
+      addUniqueWarning(
+        warnings,
+        "Failed to mutate separated position axes on layer: " + layerName,
+      );
     }
     return sepApplied;
   }
@@ -836,7 +904,8 @@ function mutatePositionOnLayer(
     function (curVal) {
       var cx = readNumElement(curVal, 0, 0);
       var cy = readNumElement(curVal, 1, 0);
-      var hasZ = isArray(curVal) && curVal.length >= 3 && isFiniteNum(curVal[2]);
+      var hasZ =
+        isArray(curVal) && curVal.length >= 3 && isFiniteNum(curVal[2]);
       var cz = hasZ ? curVal[2] : 0;
 
       var nx = xOn
@@ -849,7 +918,7 @@ function mutatePositionOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cx;
       var ny = yOn
@@ -862,7 +931,7 @@ function mutatePositionOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cy;
       var nz = effectiveZ
@@ -875,13 +944,13 @@ function mutatePositionOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cz;
 
       return effectiveZ || hasZ ? [nx, ny, nz] : [nx, ny];
     },
-    warnings
+    warnings,
   );
 }
 
@@ -895,11 +964,11 @@ function mutateOrientationOnLayer(
   sharedMax: number,
   sharedDelta: any,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): boolean {
   var layerName = getLayerDisplayName(layer);
   if (!isThreeDLayer(layer)) {
-    addUniqueWarning(warnings, 'Orientation requires a 3D layer: ' + layerName);
+    addUniqueWarning(warnings, "Orientation requires a 3D layer: " + layerName);
     return false;
   }
   var axes = options.axes;
@@ -907,13 +976,19 @@ function mutateOrientationOnLayer(
   var yOn = getAxisEnabled(axes ? axes.y : undefined, true);
   var zOn = getAxisEnabled(axes ? axes.z : undefined, true);
   if (!xOn && !yOn && !zOn) {
-    addUniqueWarning(warnings, 'No orientation axes enabled for layer: ' + layerName);
+    addUniqueWarning(
+      warnings,
+      "No orientation axes enabled for layer: " + layerName,
+    );
     return false;
   }
   var transform = getTransformGroup(layer);
-  var oriProp = getProp(transform, 'ADBE Orientation', 'Orientation');
+  var oriProp = getProp(transform, "ADBE Orientation", "Orientation");
   if (!oriProp) {
-    addUniqueWarning(warnings, 'Missing Orientation property on layer: ' + layerName);
+    addUniqueWarning(
+      warnings,
+      "Missing Orientation property on layer: " + layerName,
+    );
     return false;
   }
 
@@ -935,7 +1010,7 @@ function mutateOrientationOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cx;
       var ny = yOn
@@ -948,7 +1023,7 @@ function mutateOrientationOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cy;
       var nz = zOn
@@ -961,12 +1036,12 @@ function mutateOrientationOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cz;
       return [nx, ny, nz];
     },
-    warnings
+    warnings,
   );
 }
 
@@ -980,7 +1055,7 @@ function mutateAnchorPointOnLayer(
   sharedMax: number,
   sharedDelta: any,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): boolean {
   var layerName = getLayerDisplayName(layer);
   var axes = options.axes;
@@ -990,14 +1065,20 @@ function mutateAnchorPointOnLayer(
   var effectiveZ = isThreeDLayer(layer) && zOn;
 
   if (!xOn && !yOn && !effectiveZ) {
-    addUniqueWarning(warnings, 'No applicable anchor point axes enabled for layer: ' + layerName);
+    addUniqueWarning(
+      warnings,
+      "No applicable anchor point axes enabled for layer: " + layerName,
+    );
     return false;
   }
 
   var transform = getTransformGroup(layer);
-  var anchorProp = getProp(transform, 'ADBE Anchor Point', 'Anchor Point');
+  var anchorProp = getProp(transform, "ADBE Anchor Point", "Anchor Point");
   if (!anchorProp) {
-    addUniqueWarning(warnings, 'Missing Anchor Point property on layer: ' + layerName);
+    addUniqueWarning(
+      warnings,
+      "Missing Anchor Point property on layer: " + layerName,
+    );
     return false;
   }
 
@@ -1008,7 +1089,8 @@ function mutateAnchorPointOnLayer(
     function (curVal) {
       var cx = readNumElement(curVal, 0, 0);
       var cy = readNumElement(curVal, 1, 0);
-      var hasZ = isArray(curVal) && curVal.length >= 3 && isFiniteNum(curVal[2]);
+      var hasZ =
+        isArray(curVal) && curVal.length >= 3 && isFiniteNum(curVal[2]);
       var cz = hasZ ? curVal[2] : 0;
 
       var nx = xOn
@@ -1021,7 +1103,7 @@ function mutateAnchorPointOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cx;
       var ny = yOn
@@ -1034,7 +1116,7 @@ function mutateAnchorPointOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cy;
       var nz = effectiveZ
@@ -1047,13 +1129,13 @@ function mutateAnchorPointOnLayer(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           )
         : cz;
 
       return effectiveZ || hasZ ? [nx, ny, nz] : [nx, ny];
     },
-    warnings
+    warnings,
   );
 }
 
@@ -1062,29 +1144,30 @@ function mutateAnchorPointOnLayer(
  */
 export function applyRandomTransform(options?: RandomTransformOptions): string {
   return withUndoGroup(
-    'randomizer_applyTransform',
-    'AE Suite: Randomize Transform',
+    "randomizer_applyTransform",
+    "AE Suite: Randomize Transform",
     function (aeApp: any) {
-      if (!options || typeof options !== 'object') {
-        throw new Error('Transform randomizer options are required');
+      if (!options || typeof options !== "object") {
+        throw new Error("Transform randomizer options are required");
       }
       var target = options.target;
       if (
-        target !== 'size_scale' &&
-        target !== 'position' &&
-        target !== 'opacity' &&
-        target !== 'rotation' &&
-        target !== 'orientation' &&
-        target !== 'anchor_point'
+        target !== "size_scale" &&
+        target !== "position" &&
+        target !== "opacity" &&
+        target !== "rotation" &&
+        target !== "orientation" &&
+        target !== "anchor_point"
       ) {
-        throw new Error('Unsupported transform target: ' + String(target));
+        throw new Error("Unsupported transform target: " + String(target));
       }
 
       var comp = requireActiveComp(aeApp);
       var selected = requireSelectedLayers(comp);
-      var compTime = typeof comp.time === 'number' ? comp.time : 0;
+      var compTime = typeof comp.time === "number" ? comp.time : 0;
       var rngObj = createSeededRng(options.seed);
-      var valueMode: RandomValueMode = options.valueMode === 'offset' ? 'offset' : 'set';
+      var valueMode: RandomValueMode =
+        options.valueMode === "offset" ? "offset" : "set";
       var keyMode = Boolean(options.key === true);
       var sharedMin = toFiniteNum(options.min, 0);
       var sharedMax = toFiniteNum(options.max, 100);
@@ -1097,12 +1180,12 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
         var layer = selected[i];
         var layerName = getLayerDisplayName(layer);
         if (layer.locked === true) {
-          addUniqueWarning(warnings, 'Skipped locked layer: ' + layerName);
+          addUniqueWarning(warnings, "Skipped locked layer: " + layerName);
           skipped++;
           continue;
         }
 
-        if (target === 'size_scale') {
+        if (target === "size_scale") {
           var counts = mutateSizeScaleOnLayer(
             layer,
             compTime,
@@ -1113,11 +1196,11 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
             sharedMax,
             sharedDelta,
             rngObj.next,
-            warnings
+            warnings,
           );
           applied += counts.applied;
           skipped += counts.skipped;
-        } else if (target === 'position') {
+        } else if (target === "position") {
           if (
             mutatePositionOnLayer(
               layer,
@@ -1129,18 +1212,21 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
               sharedMax,
               sharedDelta,
               rngObj.next,
-              warnings
+              warnings,
             )
           ) {
             applied++;
           } else {
             skipped++;
           }
-        } else if (target === 'opacity') {
+        } else if (target === "opacity") {
           var opTransform = getTransformGroup(layer);
-          var opProp = getProp(opTransform, 'ADBE Opacity', 'Opacity');
+          var opProp = getProp(opTransform, "ADBE Opacity", "Opacity");
           if (!opProp) {
-            addUniqueWarning(warnings, 'Missing Opacity property on layer: ' + layerName);
+            addUniqueWarning(
+              warnings,
+              "Missing Opacity property on layer: " + layerName,
+            );
             skipped++;
           } else if (
             applyPropMutation(
@@ -1157,23 +1243,26 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
                   sharedMin,
                   sharedMax,
                   sharedDelta,
-                  warnings
+                  warnings,
                 );
               },
-              warnings
+              warnings,
             )
           ) {
             applied++;
           } else {
             skipped++;
           }
-        } else if (target === 'rotation') {
+        } else if (target === "rotation") {
           var rotTransform = getTransformGroup(layer);
           var rotProp =
-            getProp(rotTransform, 'ADBE Rotate Z', 'Rotation') ||
-            getProp(rotTransform, 'Z Rotation');
+            getProp(rotTransform, "ADBE Rotate Z", "Rotation") ||
+            getProp(rotTransform, "Z Rotation");
           if (!rotProp) {
-            addUniqueWarning(warnings, 'Missing Rotation property on layer: ' + layerName);
+            addUniqueWarning(
+              warnings,
+              "Missing Rotation property on layer: " + layerName,
+            );
             skipped++;
           } else if (
             applyPropMutation(
@@ -1190,17 +1279,17 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
                   sharedMin,
                   sharedMax,
                   sharedDelta,
-                  warnings
+                  warnings,
                 );
               },
-              warnings
+              warnings,
             )
           ) {
             applied++;
           } else {
             skipped++;
           }
-        } else if (target === 'orientation') {
+        } else if (target === "orientation") {
           if (
             mutateOrientationOnLayer(
               layer,
@@ -1212,7 +1301,7 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
               sharedMax,
               sharedDelta,
               rngObj.next,
-              warnings
+              warnings,
             )
           ) {
             applied++;
@@ -1231,7 +1320,7 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
               sharedMax,
               sharedDelta,
               rngObj.next,
-              warnings
+              warnings,
             )
           ) {
             applied++;
@@ -1242,41 +1331,45 @@ export function applyRandomTransform(options?: RandomTransformOptions): string {
       }
 
       var result: RandomizerResultData = {
-        mode: 'transform',
+        mode: "transform",
         applied: applied,
         skipped: skipped,
         warnings: warnings,
-        seed: rngObj.seed
+        seed: rngObj.seed,
       };
       return result;
-    }
+    },
   );
 }
 
 // Heuristic to distinguish an AE Layer root from PropertyGroup nodes across host and mocks.
 function isLayerNode(node: any): boolean {
-  if (!node || typeof node !== 'object') {
+  if (!node || typeof node !== "object") {
     return false;
   }
   if (
-    typeof node.locked === 'boolean' ||
-    typeof node.threeDLayer === 'boolean' ||
-    typeof node.inPoint === 'number' ||
-    typeof node.containingComp !== 'undefined'
+    typeof node.locked === "boolean" ||
+    typeof node.threeDLayer === "boolean" ||
+    typeof node.inPoint === "number" ||
+    typeof node.containingComp !== "undefined"
   ) {
     return true;
   }
-  return typeof node.index === 'number' && typeof node.matchName !== 'string';
+  return typeof node.index === "number" && typeof node.matchName !== "string";
 }
 
 function getGroupIndexInParent(parentGroup: any, child: any): number | null {
-  if (child && typeof child.propertyIndex === 'number' && child.propertyIndex >= 1) {
+  if (
+    child &&
+    typeof child.propertyIndex === "number" &&
+    child.propertyIndex >= 1
+  ) {
     return child.propertyIndex;
   }
   if (
     parentGroup &&
-    typeof parentGroup.numProperties === 'number' &&
-    typeof parentGroup.property === 'function'
+    typeof parentGroup.numProperties === "number" &&
+    typeof parentGroup.property === "function"
   ) {
     for (var i = 1; i <= parentGroup.numProperties; i++) {
       if (parentGroup.property(i) === child) {
@@ -1295,7 +1388,10 @@ function resolveCrossLayerDescriptor(prop: any): CrossLayerDescriptor | null {
   var ancestors: any[] = [];
   var owningLayer: any = null;
 
-  if (typeof prop.propertyDepth === 'number' && typeof prop.propertyGroup === 'function') {
+  if (
+    typeof prop.propertyDepth === "number" &&
+    typeof prop.propertyGroup === "function"
+  ) {
     for (var d = 1; d <= prop.propertyDepth; d++) {
       var grp = prop.propertyGroup(d);
       if (!grp) {
@@ -1332,31 +1428,34 @@ function resolveCrossLayerDescriptor(prop: any): CrossLayerDescriptor | null {
   }
 
   var effectIndex: number | null = null;
-  var expectedEffectMatchName = '';
+  var expectedEffectMatchName = "";
   var pathSteps: PropPathStep[] = [];
   var startIdx = 0;
 
   if (topDown.length >= 2) {
-    var firstMn = typeof topDown[0].matchName === 'string' ? topDown[0].matchName : '';
-    var firstName = typeof topDown[0].name === 'string' ? topDown[0].name : '';
-    if (firstMn === 'ADBE Effect Parade' || firstName === 'Effects') {
+    var firstMn =
+      typeof topDown[0].matchName === "string" ? topDown[0].matchName : "";
+    var firstName = typeof topDown[0].name === "string" ? topDown[0].name : "";
+    if (firstMn === "ADBE Effect Parade" || firstName === "Effects") {
       var parade = topDown[0];
       var fx = topDown[1];
       effectIndex = getGroupIndexInParent(parade, fx);
-      expectedEffectMatchName = typeof fx.matchName === 'string' ? fx.matchName : '';
+      expectedEffectMatchName =
+        typeof fx.matchName === "string" ? fx.matchName : "";
       startIdx = 2;
     }
   }
 
   for (var j = startIdx; j < topDown.length; j++) {
     pathSteps.push({
-      matchName: typeof topDown[j].matchName === 'string' ? topDown[j].matchName : '',
-      name: typeof topDown[j].name === 'string' ? topDown[j].name : ''
+      matchName:
+        typeof topDown[j].matchName === "string" ? topDown[j].matchName : "",
+      name: typeof topDown[j].name === "string" ? topDown[j].name : "",
     });
   }
   pathSteps.push({
-    matchName: typeof prop.matchName === 'string' ? prop.matchName : '',
-    name: typeof prop.name === 'string' ? prop.name : ''
+    matchName: typeof prop.matchName === "string" ? prop.matchName : "",
+    name: typeof prop.name === "string" ? prop.name : "",
   });
 
   var pathParts: string[] = [];
@@ -1364,48 +1463,60 @@ function resolveCrossLayerDescriptor(prop: any): CrossLayerDescriptor | null {
     pathParts.push(pathSteps[p].matchName || pathSteps[p].name);
   }
   var layerKey =
-    owningLayer && typeof owningLayer.index === 'number' ? String(owningLayer.index) : 'x';
-  var fxKey = effectIndex !== null ? String(effectIndex) + ':' + expectedEffectMatchName : 'none';
-  var canonicalKey = layerKey + '|' + fxKey + '|' + pathParts.join('>');
+    owningLayer && typeof owningLayer.index === "number"
+      ? String(owningLayer.index)
+      : "x";
+  var fxKey =
+    effectIndex !== null
+      ? String(effectIndex) + ":" + expectedEffectMatchName
+      : "none";
+  var canonicalKey = layerKey + "|" + fxKey + "|" + pathParts.join(">");
 
   return {
     owningLayer: owningLayer,
     effectIndex: effectIndex,
     expectedEffectMatchName: expectedEffectMatchName,
     pathSteps: pathSteps,
-    canonicalKey: canonicalKey
+    canonicalKey: canonicalKey,
   };
 }
 
-function buildLayerCanonicalKey(layer: any, desc: CrossLayerDescriptor): string {
-  var layerKey = layer && typeof layer.index === 'number' ? String(layer.index) : 'x';
+function buildLayerCanonicalKey(
+  layer: any,
+  desc: CrossLayerDescriptor,
+): string {
+  var layerKey =
+    layer && typeof layer.index === "number" ? String(layer.index) : "x";
   var fxKey =
     desc.effectIndex !== null
-      ? String(desc.effectIndex) + ':' + desc.expectedEffectMatchName
-      : 'none';
+      ? String(desc.effectIndex) + ":" + desc.expectedEffectMatchName
+      : "none";
   var pathParts: string[] = [];
   for (var p = 0; p < desc.pathSteps.length; p++) {
     pathParts.push(desc.pathSteps[p].matchName || desc.pathSteps[p].name);
   }
-  return layerKey + '|' + fxKey + '|' + pathParts.join('>');
+  return layerKey + "|" + fxKey + "|" + pathParts.join(">");
 }
 
 function resolvePropOnTargetLayer(layer: any, desc: CrossLayerDescriptor): any {
-  if (!layer || typeof layer.property !== 'function') {
+  if (!layer || typeof layer.property !== "function") {
     return null;
   }
   var cur: any = layer;
   if (desc.effectIndex !== null) {
-    var parade = getProp(layer, 'ADBE Effect Parade', 'Effects');
-    if (!parade || typeof parade.property !== 'function') {
+    var parade = getProp(layer, "ADBE Effect Parade", "Effects");
+    if (!parade || typeof parade.property !== "function") {
       return null;
     }
     var fx = parade.property(desc.effectIndex);
     if (!fx) {
       return null;
     }
-    var fxMn = typeof fx.matchName === 'string' ? fx.matchName : '';
-    if (desc.expectedEffectMatchName.length > 0 && fxMn !== desc.expectedEffectMatchName) {
+    var fxMn = typeof fx.matchName === "string" ? fx.matchName : "";
+    if (
+      desc.expectedEffectMatchName.length > 0 &&
+      fxMn !== desc.expectedEffectMatchName
+    ) {
       return null;
     }
     cur = fx;
@@ -1417,11 +1528,19 @@ function resolvePropOnTargetLayer(layer: any, desc: CrossLayerDescriptor): any {
       return null;
     }
     var nextNode: any = null;
-    if (i === 0 && desc.effectIndex === null && step.matchName === 'ADBE Transform Group') {
+    if (
+      i === 0 &&
+      desc.effectIndex === null &&
+      step.matchName === "ADBE Transform Group"
+    ) {
       nextNode = getTransformGroup(cur);
     }
     if (!nextNode) {
-      nextNode = getProp(cur, step.matchName || step.name, step.name || undefined);
+      nextNode = getProp(
+        cur,
+        step.matchName || step.name,
+        step.name || undefined,
+      );
     }
     if (!nextNode) {
       return null;
@@ -1433,14 +1552,14 @@ function resolvePropOnTargetLayer(layer: any, desc: CrossLayerDescriptor): any {
 
 function isNonNumericPropertyValueType(prop: any): boolean {
   var bannedKeys = [
-    'NO_VALUE',
-    'CUSTOM_VALUE',
-    'COLOR',
-    'MARKER',
-    'TEXT_DOCUMENT',
-    'SHAPE',
-    'LAYER_INDEX',
-    'MASK_INDEX'
+    "NO_VALUE",
+    "CUSTOM_VALUE",
+    "COLOR",
+    "MARKER",
+    "TEXT_DOCUMENT",
+    "SHAPE",
+    "LAYER_INDEX",
+    "MASK_INDEX",
   ];
   for (var i = 0; i < bannedKeys.length; i++) {
     if (matchesPropertyValueType(prop, bannedKeys[i])) {
@@ -1454,19 +1573,23 @@ function isLeafProperty(prop: any): boolean {
   if (!prop) {
     return false;
   }
-  if (typeof PropertyType !== 'undefined' && PropertyType && typeof prop.propertyType !== 'undefined') {
-    return matchesPropertyType(prop, 'PROPERTY');
+  if (
+    typeof PropertyType !== "undefined" &&
+    PropertyType &&
+    typeof prop.propertyType !== "undefined"
+  ) {
+    return matchesPropertyType(prop, "PROPERTY");
   }
-  return !(typeof prop.numProperties === 'number' && prop.numProperties > 0);
+  return !(typeof prop.numProperties === "number" && prop.numProperties > 0);
 }
 
-type EffectPropDimension = '1D' | '2D' | '3D';
+type EffectPropDimension = "1D" | "2D" | "3D";
 
 function classifyEffectProperty(
   prop: any,
   compTime: number,
   options: RandomEffectsOptions | undefined,
-  owningLayer: any
+  owningLayer: any,
 ): EffectPropDimension | null {
   if (!isLeafProperty(prop)) {
     return null;
@@ -1482,18 +1605,18 @@ function classifyEffectProperty(
   }
 
   var dim: EffectPropDimension | null = null;
-  if (matchesPropertyValueType(prop, 'OneD')) {
-    dim = '1D';
+  if (matchesPropertyValueType(prop, "OneD")) {
+    dim = "1D";
   } else if (
-    matchesPropertyValueType(prop, 'TwoD') ||
-    matchesPropertyValueType(prop, 'TwoD_SPATIAL')
+    matchesPropertyValueType(prop, "TwoD") ||
+    matchesPropertyValueType(prop, "TwoD_SPATIAL")
   ) {
-    dim = '2D';
+    dim = "2D";
   } else if (
-    matchesPropertyValueType(prop, 'ThreeD') ||
-    matchesPropertyValueType(prop, 'ThreeD_SPATIAL')
+    matchesPropertyValueType(prop, "ThreeD") ||
+    matchesPropertyValueType(prop, "ThreeD_SPATIAL")
   ) {
-    dim = '3D';
+    dim = "3D";
   } else {
     // Fallback when PropertyValueType is absent or partial in mocks.
     if (isColorProperty(prop)) {
@@ -1505,18 +1628,18 @@ function classifyEffectProperty(
     } catch (_readErr) {
       return null;
     }
-    if (typeof val === 'number' && isFinite(val)) {
-      dim = '1D';
+    if (typeof val === "number" && isFinite(val)) {
+      dim = "1D";
     } else if (isArray(val)) {
       if (val.length === 2 && isFiniteNum(val[0]) && isFiniteNum(val[1])) {
-        dim = '2D';
+        dim = "2D";
       } else if (
         val.length === 3 &&
         isFiniteNum(val[0]) &&
         isFiniteNum(val[1]) &&
         isFiniteNum(val[2])
       ) {
-        dim = '3D';
+        dim = "3D";
       }
     }
   }
@@ -1524,13 +1647,13 @@ function classifyEffectProperty(
   if (!dim) {
     return null;
   }
-  if (dim === '1D' && options && options.enable1D === false) {
+  if (dim === "1D" && options && options.enable1D === false) {
     return null;
   }
-  if (dim === '2D' && options && options.enable2D === false) {
+  if (dim === "2D" && options && options.enable2D === false) {
     return null;
   }
-  if (dim === '3D' && options && options.enable3D === false) {
+  if (dim === "3D" && options && options.enable3D === false) {
     return null;
   }
   return dim;
@@ -1542,17 +1665,18 @@ function mutateEffectPropByDim(
   compTime: number,
   options: RandomEffectsOptions | undefined,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): boolean {
   var valueMode: RandomValueMode =
-    options && options.valueMode === 'offset' ? 'offset' : 'set';
+    options && options.valueMode === "offset" ? "offset" : "set";
   var keyMode = Boolean(options && options.key === true);
   var linkAxes = Boolean(options && options.linkAxes === true);
   var sharedMin = toFiniteNum(options ? options.min : undefined, 0);
   var sharedMax = toFiniteNum(options ? options.max : undefined, 100);
   var sharedDelta = options ? options.delta : undefined;
 
-  var overrides = options && options.axisOverrides ? options.axisOverrides : undefined;
+  var overrides =
+    options && options.axisOverrides ? options.axisOverrides : undefined;
   var useOverrides = Boolean(overrides && overrides.useOverrides === true);
   var xOpt = useOverrides && overrides ? overrides.x : undefined;
   var yOpt = useOverrides && overrides ? overrides.y : undefined;
@@ -1563,7 +1687,7 @@ function mutateEffectPropByDim(
     compTime,
     keyMode,
     function (curVal) {
-      if (dim === '1D') {
+      if (dim === "1D") {
         return computeNextScalar(
           curVal,
           0,
@@ -1573,11 +1697,11 @@ function mutateEffectPropByDim(
           sharedMin,
           sharedMax,
           sharedDelta,
-          warnings
+          warnings,
         );
       }
 
-      if (dim === '2D') {
+      if (dim === "2D") {
         var c2x = readNumElement(curVal, 0, 0);
         var c2y = readNumElement(curVal, 1, 0);
         if (linkAxes) {
@@ -1588,13 +1712,33 @@ function mutateEffectPropByDim(
             sharedMin,
             sharedMax,
             sharedDelta,
-            warnings
+            warnings,
           );
-          return valueMode === 'offset' ? [c2x + s2, c2y + s2] : [s2, s2];
+          return valueMode === "offset" ? [c2x + s2, c2y + s2] : [s2, s2];
         }
         return [
-          computeNextScalar(c2x, 0, rng, valueMode, xOpt, sharedMin, sharedMax, sharedDelta, warnings),
-          computeNextScalar(c2y, 0, rng, valueMode, yOpt, sharedMin, sharedMax, sharedDelta, warnings)
+          computeNextScalar(
+            c2x,
+            0,
+            rng,
+            valueMode,
+            xOpt,
+            sharedMin,
+            sharedMax,
+            sharedDelta,
+            warnings,
+          ),
+          computeNextScalar(
+            c2y,
+            0,
+            rng,
+            valueMode,
+            yOpt,
+            sharedMin,
+            sharedMax,
+            sharedDelta,
+            warnings,
+          ),
         ];
       }
 
@@ -1609,17 +1753,49 @@ function mutateEffectPropByDim(
           sharedMin,
           sharedMax,
           sharedDelta,
-          warnings
+          warnings,
         );
-        return valueMode === 'offset' ? [c3x + s3, c3y + s3, c3z + s3] : [s3, s3, s3];
+        return valueMode === "offset"
+          ? [c3x + s3, c3y + s3, c3z + s3]
+          : [s3, s3, s3];
       }
       return [
-        computeNextScalar(c3x, 0, rng, valueMode, xOpt, sharedMin, sharedMax, sharedDelta, warnings),
-        computeNextScalar(c3y, 0, rng, valueMode, yOpt, sharedMin, sharedMax, sharedDelta, warnings),
-        computeNextScalar(c3z, 0, rng, valueMode, zOpt, sharedMin, sharedMax, sharedDelta, warnings)
+        computeNextScalar(
+          c3x,
+          0,
+          rng,
+          valueMode,
+          xOpt,
+          sharedMin,
+          sharedMax,
+          sharedDelta,
+          warnings,
+        ),
+        computeNextScalar(
+          c3y,
+          0,
+          rng,
+          valueMode,
+          yOpt,
+          sharedMin,
+          sharedMax,
+          sharedDelta,
+          warnings,
+        ),
+        computeNextScalar(
+          c3z,
+          0,
+          rng,
+          valueMode,
+          zOpt,
+          sharedMin,
+          sharedMax,
+          sharedDelta,
+          warnings,
+        ),
       ];
     },
-    warnings
+    warnings,
   );
 }
 
@@ -1628,25 +1804,34 @@ function mutateEffectPropByDim(
  */
 export function applyRandomEffects(options?: RandomEffectsOptions): string {
   return withUndoGroup(
-    'randomizer_applyEffects',
-    'AE Suite: Randomize Effects',
+    "randomizer_applyEffects",
+    "AE Suite: Randomize Effects",
     function (aeApp: any) {
       var comp = requireActiveComp(aeApp);
       var selProps = comp.selectedProperties;
-      if (!selProps || typeof selProps.length !== 'number' || selProps.length === 0) {
-        throw new Error('No properties selected in active composition');
+      if (
+        !selProps ||
+        typeof selProps.length !== "number" ||
+        selProps.length === 0
+      ) {
+        throw new Error("No properties selected in active composition");
       }
 
-      var compTime = typeof comp.time === 'number' ? comp.time : 0;
+      var compTime = typeof comp.time === "number" ? comp.time : 0;
       var rngObj = createSeededRng(options ? options.seed : undefined);
-      var crossLayerMatch = Boolean(options && options.crossLayerMatch === true);
+      var crossLayerMatch = Boolean(
+        options && options.crossLayerMatch === true,
+      );
       var warnings: string[] = [];
       var applied = 0;
       var skipped = 0;
 
       var seenProps: any[] = [];
       var seenKeys: string[] = [];
-      var matchTemplates: Array<{ desc: CrossLayerDescriptor; dim: EffectPropDimension }> = [];
+      var matchTemplates: Array<{
+        desc: CrossLayerDescriptor;
+        dim: EffectPropDimension;
+      }> = [];
 
       for (var i = 0; i < selProps.length; i++) {
         var prop = selProps[i];
@@ -1656,7 +1841,10 @@ export function applyRandomEffects(options?: RandomEffectsOptions): string {
         var desc = resolveCrossLayerDescriptor(prop);
         var owningLayer = desc ? desc.owningLayer : null;
         if (owningLayer && owningLayer.locked === true) {
-          addUniqueWarning(warnings, 'Skipped locked layer: ' + getLayerDisplayName(owningLayer));
+          addUniqueWarning(
+            warnings,
+            "Skipped locked layer: " + getLayerDisplayName(owningLayer),
+          );
           seenProps.push(prop);
           if (desc) {
             seenKeys.push(desc.canonicalKey);
@@ -1683,7 +1871,16 @@ export function applyRandomEffects(options?: RandomEffectsOptions): string {
           }
         }
 
-        if (mutateEffectPropByDim(prop, dim, compTime, options, rngObj.next, warnings)) {
+        if (
+          mutateEffectPropByDim(
+            prop,
+            dim,
+            compTime,
+            options,
+            rngObj.next,
+            warnings,
+          )
+        ) {
           applied++;
         } else {
           skipped++;
@@ -1707,7 +1904,10 @@ export function applyRandomEffects(options?: RandomEffectsOptions): string {
             seenKeys.push(targetKey);
 
             if (targetLayer.locked === true) {
-              addUniqueWarning(warnings, 'Skipped locked layer: ' + getLayerDisplayName(targetLayer));
+              addUniqueWarning(
+                warnings,
+                "Skipped locked layer: " + getLayerDisplayName(targetLayer),
+              );
               skipped++;
               continue;
             }
@@ -1721,7 +1921,12 @@ export function applyRandomEffects(options?: RandomEffectsOptions): string {
             }
             seenProps.push(matchedProp);
 
-            var matchedDim = classifyEffectProperty(matchedProp, compTime, options, targetLayer);
+            var matchedDim = classifyEffectProperty(
+              matchedProp,
+              compTime,
+              options,
+              targetLayer,
+            );
             if (!matchedDim) {
               skipped++;
               continue;
@@ -1734,7 +1939,7 @@ export function applyRandomEffects(options?: RandomEffectsOptions): string {
                 compTime,
                 options,
                 rngObj.next,
-                warnings
+                warnings,
               )
             ) {
               applied++;
@@ -1746,23 +1951,23 @@ export function applyRandomEffects(options?: RandomEffectsOptions): string {
       }
 
       var result: RandomizerResultData = {
-        mode: 'effect',
+        mode: "effect",
         applied: applied,
         skipped: skipped,
         warnings: warnings,
-        seed: rngObj.seed
+        seed: rngObj.seed,
       };
       return result;
-    }
+    },
   );
 }
 
 function parseHexToRgb01(rawHex: any): [number, number, number] | null {
-  if (typeof rawHex !== 'string') {
+  if (typeof rawHex !== "string") {
     return null;
   }
   var clean = trimStr(rawHex);
-  if (clean.charAt(0) === '#') {
+  if (clean.charAt(0) === "#") {
     clean = clean.slice(1);
   }
   if (/^[0-9a-fA-F]{3}$/.test(clean)) {
@@ -1783,14 +1988,16 @@ function parseHexToRgb01(rawHex: any): [number, number, number] | null {
   return [r, g, b];
 }
 
-function parseAndSortGradientStops(stops: GradientStop[]): ParsedGradientStop[] {
+function parseAndSortGradientStops(
+  stops: GradientStop[],
+): ParsedGradientStop[] {
   if (!isArray(stops)) {
-    throw new Error('Gradient requires at least 2 valid color stops');
+    throw new Error("Gradient requires at least 2 valid color stops");
   }
   var parsed: ParsedGradientStop[] = [];
   for (var i = 0; i < stops.length; i++) {
     var st = stops[i];
-    if (!st || typeof st !== 'object' || !isFiniteNum(st.pos)) {
+    if (!st || typeof st !== "object" || !isFiniteNum(st.pos)) {
       continue;
     }
     var rgb = parseHexToRgb01(st.hex);
@@ -1799,11 +2006,11 @@ function parseAndSortGradientStops(stops: GradientStop[]): ParsedGradientStop[] 
     }
     parsed.push({
       pos: clamp01(st.pos),
-      rgb: rgb
+      rgb: rgb,
     });
   }
   if (parsed.length < 2) {
-    throw new Error('Gradient requires at least 2 valid color stops');
+    throw new Error("Gradient requires at least 2 valid color stops");
   }
   parsed.sort(function (a: ParsedGradientStop, b: ParsedGradientStop): number {
     return a.pos - b.pos;
@@ -1811,14 +2018,21 @@ function parseAndSortGradientStops(stops: GradientStop[]): ParsedGradientStop[] 
   return parsed;
 }
 
-function interpolateStops(stops: ParsedGradientStop[], t: number): [number, number, number] {
+function interpolateStops(
+  stops: ParsedGradientStop[],
+  t: number,
+): [number, number, number] {
   var clampedT = clamp01(t);
   if (clampedT <= stops[0].pos) {
     return [stops[0].rgb[0], stops[0].rgb[1], stops[0].rgb[2]];
   }
   var lastIdx = stops.length - 1;
   if (clampedT >= stops[lastIdx].pos) {
-    return [stops[lastIdx].rgb[0], stops[lastIdx].rgb[1], stops[lastIdx].rgb[2]];
+    return [
+      stops[lastIdx].rgb[0],
+      stops[lastIdx].rgb[1],
+      stops[lastIdx].rgb[2],
+    ];
   }
   for (var i = 0; i < lastIdx; i++) {
     var s0 = stops[i];
@@ -1829,7 +2043,7 @@ function interpolateStops(stops: ParsedGradientStop[], t: number): [number, numb
       return [
         s0.rgb[0] + (s1.rgb[0] - s0.rgb[0]) * localT,
         s0.rgb[1] + (s1.rgb[1] - s0.rgb[1]) * localT,
-        s0.rgb[2] + (s1.rgb[2] - s0.rgb[2]) * localT
+        s0.rgb[2] + (s1.rgb[2] - s0.rgb[2]) * localT,
       ];
     }
   }
@@ -1842,9 +2056,9 @@ function sampleGradientRgb(
   spreadJitter: number,
   rng: () => number,
   spreadIndex: number,
-  spreadTotal: number
+  spreadTotal: number,
 ): [number, number, number] {
-  if (samplingMode === 'stops_only') {
+  if (samplingMode === "stops_only") {
     var idx = Math.floor(rng() * stops.length);
     if (idx < 0) idx = 0;
     if (idx >= stops.length) idx = stops.length - 1;
@@ -1853,7 +2067,7 @@ function sampleGradientRgb(
   }
 
   var t: number;
-  if (samplingMode === 'spread') {
+  if (samplingMode === "spread") {
     var baseT = spreadTotal > 1 ? spreadIndex / (spreadTotal - 1) : 0.5;
     if (spreadJitter > 0) {
       t = clamp01(baseT + (rng() * 2 - 1) * spreadJitter);
@@ -1868,7 +2082,7 @@ function sampleGradientRgb(
 
 function buildRgbaPreservingAlpha(
   curVal: any,
-  rgb: [number, number, number]
+  rgb: [number, number, number],
 ): [number, number, number, number] {
   var alpha = 1;
   if (isArray(curVal) && curVal.length >= 4 && isFiniteNum(curVal[3])) {
@@ -1877,7 +2091,11 @@ function buildRgbaPreservingAlpha(
   return [rgb[0], rgb[1], rgb[2], alpha];
 }
 
-function isQualifyingColorProp(prop: any, compTime: number, owningLayer: any): boolean {
+function isQualifyingColorProp(
+  prop: any,
+  compTime: number,
+  owningLayer: any,
+): boolean {
   if (!isLeafProperty(prop)) {
     return false;
   }
@@ -1887,8 +2105,8 @@ function isQualifyingColorProp(prop: any, compTime: number, owningLayer: any): b
   if (owningLayer && owningLayer.locked === true) {
     return false;
   }
-  if (typeof PropertyValueType !== 'undefined' && PropertyValueType) {
-    return matchesPropertyValueType(prop, 'COLOR');
+  if (typeof PropertyValueType !== "undefined" && PropertyValueType) {
+    return matchesPropertyValueType(prop, "COLOR");
   }
   if (isColorProperty(prop)) {
     return true;
@@ -1910,11 +2128,15 @@ function applyGradientToColorPropsTarget(
   spreadJitter: number,
   keyMode: boolean,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): { applied: number; skipped: number } {
   var selProps = comp.selectedProperties;
-  if (!selProps || typeof selProps.length !== 'number' || selProps.length === 0) {
-    throw new Error('No properties selected in active composition');
+  if (
+    !selProps ||
+    typeof selProps.length !== "number" ||
+    selProps.length === 0
+  ) {
+    throw new Error("No properties selected in active composition");
   }
 
   var crossLayerMatch = Boolean(options.crossLayerMatch === true);
@@ -1932,7 +2154,10 @@ function applyGradientToColorPropsTarget(
     var desc = resolveCrossLayerDescriptor(prop);
     var owningLayer = desc ? desc.owningLayer : null;
     if (owningLayer && owningLayer.locked === true) {
-      addUniqueWarning(warnings, 'Skipped locked layer: ' + getLayerDisplayName(owningLayer));
+      addUniqueWarning(
+        warnings,
+        "Skipped locked layer: " + getLayerDisplayName(owningLayer),
+      );
       seenProps.push(prop);
       if (desc) seenKeys.push(desc.canonicalKey);
       skipped++;
@@ -1970,7 +2195,10 @@ function applyGradientToColorPropsTarget(
         seenKeys.push(targetKey);
 
         if (targetLayer.locked === true) {
-          addUniqueWarning(warnings, 'Skipped locked layer: ' + getLayerDisplayName(targetLayer));
+          addUniqueWarning(
+            warnings,
+            "Skipped locked layer: " + getLayerDisplayName(targetLayer),
+          );
           skipped++;
           continue;
         }
@@ -2001,10 +2229,17 @@ function applyGradientToColorPropsTarget(
       compTime,
       keyMode,
       function (curVal) {
-        var rgb = sampleGradientRgb(stops, samplingMode, spreadJitter, rng, idx, total);
+        var rgb = sampleGradientRgb(
+          stops,
+          samplingMode,
+          spreadJitter,
+          rng,
+          idx,
+          total,
+        );
         return buildRgbaPreservingAlpha(curVal, rgb);
       },
-      warnings
+      warnings,
     );
     if (ok) {
       applied++;
@@ -2021,7 +2256,7 @@ function collectShapeVectorColorsRecursive(
   shapeScope: ShapeColorScope,
   includeDisabled: boolean,
   outProps: any[],
-  depth: number
+  depth: number,
 ): void {
   if (!node || depth > 16) {
     return;
@@ -2029,24 +2264,39 @@ function collectShapeVectorColorsRecursive(
   if (!includeDisabled && node.enabled === false) {
     return;
   }
-  var mn = typeof node.matchName === 'string' ? node.matchName : '';
-  if (mn === 'ADBE Vector Fill Color') {
-    if ((shapeScope === 'fill' || shapeScope === 'both') && node.canSetValue !== false) {
+  var mn = typeof node.matchName === "string" ? node.matchName : "";
+  if (mn === "ADBE Vector Fill Color") {
+    if (
+      (shapeScope === "fill" || shapeScope === "both") &&
+      node.canSetValue !== false
+    ) {
       outProps.push(node);
     }
     return;
   }
-  if (mn === 'ADBE Vector Stroke Color') {
-    if ((shapeScope === 'stroke' || shapeScope === 'both') && node.canSetValue !== false) {
+  if (mn === "ADBE Vector Stroke Color") {
+    if (
+      (shapeScope === "stroke" || shapeScope === "both") &&
+      node.canSetValue !== false
+    ) {
       outProps.push(node);
     }
     return;
   }
-  if (typeof node.numProperties === 'number' && typeof node.property === 'function') {
+  if (
+    typeof node.numProperties === "number" &&
+    typeof node.property === "function"
+  ) {
     for (var i = 1; i <= node.numProperties; i++) {
       var child = node.property(i);
       if (child) {
-        collectShapeVectorColorsRecursive(child, shapeScope, includeDisabled, outProps, depth + 1);
+        collectShapeVectorColorsRecursive(
+          child,
+          shapeScope,
+          includeDisabled,
+          outProps,
+          depth + 1,
+        );
       }
     }
   }
@@ -2061,34 +2311,36 @@ function applyGradientToShapeLayersTarget(
   spreadJitter: number,
   keyMode: boolean,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): { applied: number; skipped: number } {
   var selected = requireSelectedLayers(comp);
   var shapeScope: ShapeColorScope =
-    options.shapeScope === 'fill' || options.shapeScope === 'stroke'
+    options.shapeScope === "fill" || options.shapeScope === "stroke"
       ? options.shapeScope
-      : 'both';
+      : "both";
   var granularity: ShapeColorGranularity =
-    options.shapeGranularity === 'per_layer' ? 'per_layer' : 'per_group';
+    options.shapeGranularity === "per_layer" ? "per_layer" : "per_group";
   var includeDisabled = Boolean(options.includeDisabledVectors === true);
 
   var applied = 0;
   var skipped = 0;
 
-  if (granularity === 'per_layer') {
+  if (granularity === "per_layer") {
     var layerUnits: Array<{ layer: any; props: any[] }> = [];
     for (var i = 0; i < selected.length; i++) {
       var layer = selected[i];
       var layerName = getLayerDisplayName(layer);
       if (layer.locked === true) {
-        addUniqueWarning(warnings, 'Skipped locked layer: ' + layerName);
+        addUniqueWarning(warnings, "Skipped locked layer: " + layerName);
         skipped++;
         continue;
       }
       var rootVectors =
-        typeof layer.property === 'function' ? layer.property('ADBE Root Vectors Group') : null;
+        typeof layer.property === "function"
+          ? layer.property("ADBE Root Vectors Group")
+          : null;
       if (!rootVectors) {
-        addUniqueWarning(warnings, 'Skipped non-shape layer: ' + layerName);
+        addUniqueWarning(warnings, "Skipped non-shape layer: " + layerName);
         skipped++;
         continue;
       }
@@ -2098,12 +2350,13 @@ function applyGradientToShapeLayersTarget(
         shapeScope,
         includeDisabled,
         layerColorProps,
-        0
+        0,
       );
       if (layerColorProps.length === 0) {
         addUniqueWarning(
           warnings,
-          'No enabled Fill/Stroke color properties on shape layer: ' + layerName
+          "No enabled Fill/Stroke color properties on shape layer: " +
+            layerName,
         );
         skipped++;
         continue;
@@ -2114,7 +2367,14 @@ function applyGradientToShapeLayersTarget(
     var totalLayers = layerUnits.length;
     for (var u = 0; u < totalLayers; u++) {
       var unit = layerUnits[u];
-      var unitRgb = sampleGradientRgb(stops, samplingMode, spreadJitter, rng, u, totalLayers);
+      var unitRgb = sampleGradientRgb(
+        stops,
+        samplingMode,
+        spreadJitter,
+        rng,
+        u,
+        totalLayers,
+      );
       var anyPropWritten = false;
       for (var p = 0; p < unit.props.length; p++) {
         var wrote = applyPropMutation(
@@ -2124,7 +2384,7 @@ function applyGradientToShapeLayersTarget(
           function (curVal) {
             return buildRgbaPreservingAlpha(curVal, unitRgb);
           },
-          warnings
+          warnings,
         );
         if (wrote) {
           anyPropWritten = true;
@@ -2144,23 +2404,31 @@ function applyGradientToShapeLayersTarget(
     var sLayer = selected[j];
     var sLayerName = getLayerDisplayName(sLayer);
     if (sLayer.locked === true) {
-      addUniqueWarning(warnings, 'Skipped locked layer: ' + sLayerName);
+      addUniqueWarning(warnings, "Skipped locked layer: " + sLayerName);
       skipped++;
       continue;
     }
     var sRootVectors =
-      typeof sLayer.property === 'function' ? sLayer.property('ADBE Root Vectors Group') : null;
+      typeof sLayer.property === "function"
+        ? sLayer.property("ADBE Root Vectors Group")
+        : null;
     if (!sRootVectors) {
-      addUniqueWarning(warnings, 'Skipped non-shape layer: ' + sLayerName);
+      addUniqueWarning(warnings, "Skipped non-shape layer: " + sLayerName);
       skipped++;
       continue;
     }
     var foundProps: any[] = [];
-    collectShapeVectorColorsRecursive(sRootVectors, shapeScope, includeDisabled, foundProps, 0);
+    collectShapeVectorColorsRecursive(
+      sRootVectors,
+      shapeScope,
+      includeDisabled,
+      foundProps,
+      0,
+    );
     if (foundProps.length === 0) {
       addUniqueWarning(
         warnings,
-        'No enabled Fill/Stroke color properties on shape layer: ' + sLayerName
+        "No enabled Fill/Stroke color properties on shape layer: " + sLayerName,
       );
       skipped++;
       continue;
@@ -2178,10 +2446,17 @@ function applyGradientToShapeLayersTarget(
       compTime,
       keyMode,
       function (curVal) {
-        var rgb = sampleGradientRgb(stops, samplingMode, spreadJitter, rng, grpIdx, totalGroups);
+        var rgb = sampleGradientRgb(
+          stops,
+          samplingMode,
+          spreadJitter,
+          rng,
+          grpIdx,
+          totalGroups,
+        );
         return buildRgbaPreservingAlpha(curVal, rgb);
       },
-      warnings
+      warnings,
     );
     if (ok) {
       applied++;
@@ -2194,31 +2469,33 @@ function applyGradientToShapeLayersTarget(
 }
 
 function resolveTextDocProp(layer: any): any {
-  if (!layer || typeof layer.property !== 'function') {
+  if (!layer || typeof layer.property !== "function") {
     return null;
   }
-  var textProps = getProp(layer, 'ADBE Text Properties', 'Text');
-  var docProp = getProp(textProps, 'ADBE Text Document', 'Source Text');
+  var textProps = getProp(layer, "ADBE Text Properties", "Text");
+  var docProp = getProp(textProps, "ADBE Text Document", "Source Text");
   if (!docProp) {
-    docProp = getProp(layer, 'ADBE Text Document', 'Source Text');
+    docProp = getProp(layer, "ADBE Text Document", "Source Text");
   }
   return docProp;
 }
 
 function textDocHasRequestedChannel(
   textDoc: any,
-  textScope: ShapeColorScope
+  textScope: ShapeColorScope,
 ): { fill: boolean; stroke: boolean } {
-  if (!textDoc || typeof textDoc !== 'object') {
+  if (!textDoc || typeof textDoc !== "object") {
     return { fill: false, stroke: false };
   }
   var canFill = false;
   var canStroke = false;
   try {
     canFill =
-      (textScope === 'fill' || textScope === 'both') && textDoc.applyFill === true;
+      (textScope === "fill" || textScope === "both") &&
+      textDoc.applyFill === true;
     canStroke =
-      (textScope === 'stroke' || textScope === 'both') && textDoc.applyStroke === true;
+      (textScope === "stroke" || textScope === "both") &&
+      textDoc.applyStroke === true;
   } catch (_chanErr) {
     return { fill: false, stroke: false };
   }
@@ -2234,11 +2511,13 @@ function applyGradientToTextLayersTarget(
   spreadJitter: number,
   keyMode: boolean,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): { applied: number; skipped: number } {
   var selected = requireSelectedLayers(comp);
   var textScope: ShapeColorScope =
-    options.textScope === 'fill' || options.textScope === 'stroke' ? options.textScope : 'both';
+    options.textScope === "fill" || options.textScope === "stroke"
+      ? options.textScope
+      : "both";
 
   var textTargets: Array<{ layer: any; prop: any }> = [];
   var skipped = 0;
@@ -2247,13 +2526,13 @@ function applyGradientToTextLayersTarget(
     var layer = selected[i];
     var layerName = getLayerDisplayName(layer);
     if (layer.locked === true) {
-      addUniqueWarning(warnings, 'Skipped locked layer: ' + layerName);
+      addUniqueWarning(warnings, "Skipped locked layer: " + layerName);
       skipped++;
       continue;
     }
     var textDocProp = resolveTextDocProp(layer);
     if (!textDocProp || textDocProp.canSetValue === false) {
-      addUniqueWarning(warnings, 'Skipped non-text layer: ' + layerName);
+      addUniqueWarning(warnings, "Skipped non-text layer: " + layerName);
       skipped++;
       continue;
     }
@@ -2261,12 +2540,16 @@ function applyGradientToTextLayersTarget(
     // Pre-check channel enablement so spread N matches actual writable text layers.
     var hasEnabledChannel = false;
     try {
-      var numKeys = typeof textDocProp.numKeys === 'number' ? textDocProp.numKeys : 0;
+      var numKeys =
+        typeof textDocProp.numKeys === "number" ? textDocProp.numKeys : 0;
       if (keyMode === true && numKeys > 0) {
         for (var k = 1; k <= numKeys; k++) {
-          var kt = typeof textDocProp.keyTime === 'function' ? textDocProp.keyTime(k) : compTime;
+          var kt =
+            typeof textDocProp.keyTime === "function"
+              ? textDocProp.keyTime(k)
+              : compTime;
           var kd =
-            typeof textDocProp.keyValue === 'function'
+            typeof textDocProp.keyValue === "function"
               ? textDocProp.keyValue(k)
               : readPropValue(textDocProp, kt);
           var chK = textDocHasRequestedChannel(kd, textScope);
@@ -2281,7 +2564,7 @@ function applyGradientToTextLayersTarget(
         hasEnabledChannel = ch.fill || ch.stroke;
       }
     } catch (err) {
-      addUniqueWarning(warnings, layerName + ': ' + formatError(err).message);
+      addUniqueWarning(warnings, layerName + ": " + formatError(err).message);
       skipped++;
       continue;
     }
@@ -2289,7 +2572,8 @@ function applyGradientToTextLayersTarget(
     if (!hasEnabledChannel) {
       addUniqueWarning(
         warnings,
-        'Skipped text layer without enabled requested fill/stroke channel: ' + layerName
+        "Skipped text layer without enabled requested fill/stroke channel: " +
+          layerName,
       );
       skipped++;
       continue;
@@ -2312,7 +2596,14 @@ function applyGradientToTextLayersTarget(
         if (!channels.fill && !channels.stroke) {
           return curDoc;
         }
-        var rgb = sampleGradientRgb(stops, samplingMode, spreadJitter, rng, targetIdx, total);
+        var rgb = sampleGradientRgb(
+          stops,
+          samplingMode,
+          spreadJitter,
+          rng,
+          targetIdx,
+          total,
+        );
         if (channels.fill) {
           curDoc.fillColor = [rgb[0], rgb[1], rgb[2]];
         }
@@ -2321,7 +2612,7 @@ function applyGradientToTextLayersTarget(
         }
         return curDoc;
       },
-      warnings
+      warnings,
     );
     if (ok) {
       applied++;
@@ -2337,16 +2628,19 @@ function findExistingFillEffect(parade: any): any {
   if (!parade) {
     return null;
   }
-  if (typeof parade.numProperties === 'number' && typeof parade.property === 'function') {
+  if (
+    typeof parade.numProperties === "number" &&
+    typeof parade.property === "function"
+  ) {
     for (var i = 1; i <= parade.numProperties; i++) {
       var fx = parade.property(i);
-      if (fx && fx.matchName === 'ADBE Fill') {
+      if (fx && fx.matchName === "ADBE Fill") {
         return fx;
       }
     }
   }
-  if (typeof parade.property === 'function') {
-    return parade.property('ADBE Fill') || parade.property('Fill') || null;
+  if (typeof parade.property === "function") {
+    return parade.property("ADBE Fill") || parade.property("Fill") || null;
   }
   return null;
 }
@@ -2355,10 +2649,18 @@ function isSolidSourceShared(comp: any, src: any): boolean {
   if (!src) {
     return false;
   }
-  if (src.usedIn && typeof src.usedIn.length === 'number' && src.usedIn.length > 1) {
+  if (
+    src.usedIn &&
+    typeof src.usedIn.length === "number" &&
+    src.usedIn.length > 1
+  ) {
     return true;
   }
-  if (comp && typeof comp.numLayers === 'number' && typeof comp.layer === 'function') {
+  if (
+    comp &&
+    typeof comp.numLayers === "number" &&
+    typeof comp.layer === "function"
+  ) {
     var count = 0;
     for (var i = 1; i <= comp.numLayers; i++) {
       var layer = comp.layer(i);
@@ -2382,43 +2684,53 @@ function applyGradientToOtherLayersTarget(
   spreadJitter: number,
   keyMode: boolean,
   rng: () => number,
-  warnings: string[]
+  warnings: string[],
 ): { applied: number; skipped: number } {
   var selected = requireSelectedLayers(comp);
   var otherMode: OtherLayerColorMode =
-    options.otherLayerMode === 'solid_source' ? 'solid_source' : 'fill_effect';
+    options.otherLayerMode === "solid_source" ? "solid_source" : "fill_effect";
   var applied = 0;
   var skipped = 0;
 
-  if (otherMode === 'fill_effect') {
+  if (otherMode === "fill_effect") {
     var fillTargets: Array<{ layer: any; parade: any; existingFx: any }> = [];
     for (var i = 0; i < selected.length; i++) {
       var layer = selected[i];
       var layerName = getLayerDisplayName(layer);
       if (layer.locked === true) {
-        addUniqueWarning(warnings, 'Skipped locked layer: ' + layerName);
+        addUniqueWarning(warnings, "Skipped locked layer: " + layerName);
         skipped++;
         continue;
       }
       var parade =
-        typeof layer.property === 'function' ? layer.property('ADBE Effect Parade') : null;
+        typeof layer.property === "function"
+          ? layer.property("ADBE Effect Parade")
+          : null;
       if (!parade) {
-        addUniqueWarning(warnings, 'Layer has no Effects Parade: ' + layerName);
+        addUniqueWarning(warnings, "Layer has no Effects Parade: " + layerName);
         skipped++;
         continue;
       }
       var existingFx = findExistingFillEffect(parade);
       if (!existingFx) {
         if (
-          typeof parade.addProperty !== 'function' ||
-          (typeof parade.canAddProperty === 'function' && !parade.canAddProperty('ADBE Fill'))
+          typeof parade.addProperty !== "function" ||
+          (typeof parade.canAddProperty === "function" &&
+            !parade.canAddProperty("ADBE Fill"))
         ) {
-          addUniqueWarning(warnings, 'Cannot add Fill effect on layer: ' + layerName);
+          addUniqueWarning(
+            warnings,
+            "Cannot add Fill effect on layer: " + layerName,
+          );
           skipped++;
           continue;
         }
       }
-      fillTargets.push({ layer: layer, parade: parade, existingFx: existingFx });
+      fillTargets.push({
+        layer: layer,
+        parade: parade,
+        existingFx: existingFx,
+      });
     }
 
     var totalFill = fillTargets.length;
@@ -2428,21 +2740,22 @@ function applyGradientToOtherLayersTarget(
       var fx = ft.existingFx;
       if (!fx) {
         try {
-          fx = ft.parade.addProperty('ADBE Fill');
+          fx = ft.parade.addProperty("ADBE Fill");
         } catch (addErr) {
           addUniqueWarning(
             warnings,
-            getLayerDisplayName(ft.layer) + ': ' + formatError(addErr).message
+            getLayerDisplayName(ft.layer) + ": " + formatError(addErr).message,
           );
           skipped++;
           continue;
         }
       }
-      var colorProp = getProp(fx, 'ADBE Fill-0002', 'Color');
+      var colorProp = getProp(fx, "ADBE Fill-0002", "Color");
       if (!colorProp) {
         addUniqueWarning(
           warnings,
-          'Missing Fill Color property on layer: ' + getLayerDisplayName(ft.layer)
+          "Missing Fill Color property on layer: " +
+            getLayerDisplayName(ft.layer),
         );
         skipped++;
         continue;
@@ -2452,10 +2765,17 @@ function applyGradientToOtherLayersTarget(
         compTime,
         keyMode,
         function (curVal) {
-          var rgb = sampleGradientRgb(stops, samplingMode, spreadJitter, rng, fillIdx, totalFill);
+          var rgb = sampleGradientRgb(
+            stops,
+            samplingMode,
+            spreadJitter,
+            rng,
+            fillIdx,
+            totalFill,
+          );
           return buildRgbaPreservingAlpha(curVal, rgb);
         },
-        warnings
+        warnings,
       );
       if (ok) {
         applied++;
@@ -2475,23 +2795,31 @@ function applyGradientToOtherLayersTarget(
     var sLayer = selected[s];
     var sName = getLayerDisplayName(sLayer);
     if (sLayer.locked === true) {
-      addUniqueWarning(warnings, 'Skipped locked layer: ' + sName);
+      addUniqueWarning(warnings, "Skipped locked layer: " + sName);
       skipped++;
       continue;
     }
     var src = sLayer.source;
-    if (!src || !src.mainSource || typeof src.mainSource.color === 'undefined') {
-      addUniqueWarning(warnings, 'Layer has no modifiable Solid source: ' + sName);
+    if (
+      !src ||
+      !src.mainSource ||
+      typeof src.mainSource.color === "undefined"
+    ) {
+      addUniqueWarning(
+        warnings,
+        "Layer has no modifiable Solid source: " + sName,
+      );
       skipped++;
       continue;
     }
-    var srcName = typeof src.name === 'string' && src.name.length > 0 ? src.name : 'Solid';
+    var srcName =
+      typeof src.name === "string" && src.name.length > 0 ? src.name : "Solid";
     if (isSolidSourceShared(comp, src) && !containsObjRef(warnedSources, src)) {
       warnedSources.push(src);
       warnings.push(
         'Solid source "' +
           srcName +
-          '" is shared across multiple layers or comps; modifying it updates all instances'
+          '" is shared across multiple layers or comps; modifying it updates all instances',
       );
     }
     if (containsObjRef(seenSources, src)) {
@@ -2505,14 +2833,21 @@ function applyGradientToOtherLayersTarget(
   var totalSolids = solidTargets.length;
   for (var k = 0; k < totalSolids; k++) {
     var st = solidTargets[k];
-    var rgb = sampleGradientRgb(stops, samplingMode, spreadJitter, rng, k, totalSolids);
+    var rgb = sampleGradientRgb(
+      stops,
+      samplingMode,
+      spreadJitter,
+      rng,
+      k,
+      totalSolids,
+    );
     try {
       st.source.mainSource.color = [rgb[0], rgb[1], rgb[2]];
       applied++;
     } catch (solidErr) {
       addUniqueWarning(
         warnings,
-        getLayerDisplayName(st.layer) + ': ' + formatError(solidErr).message
+        getLayerDisplayName(st.layer) + ": " + formatError(solidErr).message,
       );
       skipped++;
     }
@@ -2527,37 +2862,43 @@ function applyGradientToOtherLayersTarget(
  */
 export function applyRandomGradient(options: RandomGradientOptions): string {
   return withUndoGroup(
-    'randomizer_applyGradient',
-    'AE Suite: Randomize Gradient',
+    "randomizer_applyGradient",
+    "AE Suite: Randomize Gradient",
     function (aeApp: any) {
-      if (!options || typeof options !== 'object') {
-        throw new Error('Gradient randomizer options are required');
+      if (!options || typeof options !== "object") {
+        throw new Error("Gradient randomizer options are required");
       }
       var target = options.target;
       if (
-        target !== 'selected_color_props' &&
-        target !== 'shape_layers' &&
-        target !== 'text_layers' &&
-        target !== 'other_layers'
+        target !== "selected_color_props" &&
+        target !== "shape_layers" &&
+        target !== "text_layers" &&
+        target !== "other_layers"
       ) {
-        throw new Error('Unsupported gradient target: ' + String(target));
+        throw new Error("Unsupported gradient target: " + String(target));
       }
 
       var comp = requireActiveComp(aeApp);
       var parsedStops = parseAndSortGradientStops(options.stops);
-      var compTime = typeof comp.time === 'number' ? comp.time : 0;
+      var compTime = typeof comp.time === "number" ? comp.time : 0;
       var rngObj = createSeededRng(options.seed);
       var samplingMode: GradientSamplingMode =
-        options.samplingMode === 'stops_only' || options.samplingMode === 'spread'
+        options.samplingMode === "stops_only" ||
+        options.samplingMode === "spread"
           ? options.samplingMode
-          : 'smooth';
+          : "smooth";
       var rawJitter = toFiniteNum(options.spreadJitter, 0);
-      var spreadJitter = rawJitter < 0 ? 0 : rawJitter > 0.5 ? 0.5 : rawJitter;
+      var spreadJitter = rawJitter;
+      if (spreadJitter < 0) {
+        spreadJitter = 0;
+      } else if (spreadJitter > 0.5) {
+        spreadJitter = 0.5;
+      }
       var keyMode = Boolean(options.key === true);
       var warnings: string[] = [];
 
       var counts: { applied: number; skipped: number };
-      if (target === 'selected_color_props') {
+      if (target === "selected_color_props") {
         counts = applyGradientToColorPropsTarget(
           comp,
           compTime,
@@ -2567,9 +2908,9 @@ export function applyRandomGradient(options: RandomGradientOptions): string {
           spreadJitter,
           keyMode,
           rngObj.next,
-          warnings
+          warnings,
         );
-      } else if (target === 'shape_layers') {
+      } else if (target === "shape_layers") {
         counts = applyGradientToShapeLayersTarget(
           comp,
           compTime,
@@ -2579,9 +2920,9 @@ export function applyRandomGradient(options: RandomGradientOptions): string {
           spreadJitter,
           keyMode,
           rngObj.next,
-          warnings
+          warnings,
         );
-      } else if (target === 'text_layers') {
+      } else if (target === "text_layers") {
         counts = applyGradientToTextLayersTarget(
           comp,
           compTime,
@@ -2591,7 +2932,7 @@ export function applyRandomGradient(options: RandomGradientOptions): string {
           spreadJitter,
           keyMode,
           rngObj.next,
-          warnings
+          warnings,
         );
       } else {
         counts = applyGradientToOtherLayersTarget(
@@ -2603,18 +2944,18 @@ export function applyRandomGradient(options: RandomGradientOptions): string {
           spreadJitter,
           keyMode,
           rngObj.next,
-          warnings
+          warnings,
         );
       }
 
       var result: RandomizerResultData = {
-        mode: 'gradient',
+        mode: "gradient",
         applied: counts.applied,
         skipped: counts.skipped,
         warnings: warnings,
-        seed: rngObj.seed
+        seed: rngObj.seed,
       };
       return result;
-    }
+    },
   );
 }

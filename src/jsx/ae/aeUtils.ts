@@ -9,16 +9,16 @@ declare var CameraLayer: any;
 declare var LightLayer: any;
 
 export type AnchorGridPosition =
-  | 'tl'
-  | 'tc'
-  | 'tr'
-  | 'ml'
-  | 'mc'
-  | 'mr'
-  | 'bl'
-  | 'bc'
-  | 'br'
-  | 'bottom';
+  | "tl"
+  | "tc"
+  | "tr"
+  | "ml"
+  | "mc"
+  | "mr"
+  | "bl"
+  | "bc"
+  | "br"
+  | "bottom";
 
 export interface EvalErrorInfo {
   message: string;
@@ -68,14 +68,14 @@ export function nowMs(): number {
  * Checks whether a value is a JS Array without relying on ES5 Array.isArray.
  */
 export function isArray(value: any): boolean {
-  return Object.prototype.toString.call(value) === '[object Array]';
+  return Object.prototype.toString.call(value) === "[object Array]";
 }
 
 /**
  * Trims leading and trailing whitespace using ES3 regex (String.prototype.trim is ES5).
  */
 export function trimStr(value: string): string {
-  return value.replace(/^\s+|\s+$/g, '');
+  return value.replace(/^\s+|\s+$/g, "");
 }
 
 /**
@@ -83,7 +83,7 @@ export function trimStr(value: string): string {
  */
 export function padTwoDigits(n: number): string {
   if (n >= 0 && n < 10) {
-    return '0' + String(n);
+    return "0" + String(n);
   }
   return String(n);
 }
@@ -98,21 +98,21 @@ export function escapeJsonString(str: string): string {
     var code = str.charCodeAt(i);
     if (ch === '"') {
       out += '\\"';
-    } else if (ch === '\\') {
-      out += '\\\\';
-    } else if (ch === '\b') {
-      out += '\\b';
-    } else if (ch === '\f') {
-      out += '\\f';
-    } else if (ch === '\n') {
-      out += '\\n';
-    } else if (ch === '\r') {
-      out += '\\r';
-    } else if (ch === '\t') {
-      out += '\\t';
+    } else if (ch === "\\") {
+      out += "\\\\";
+    } else if (ch === "\b") {
+      out += "\\b";
+    } else if (ch === "\f") {
+      out += "\\f";
+    } else if (ch === "\n") {
+      out += "\\n";
+    } else if (ch === "\r") {
+      out += "\\r";
+    } else if (ch === "\t") {
+      out += "\\t";
     } else if (code < 0x20) {
       var hex = code.toString(16);
-      out += '\\u' + (hex.length < 2 ? '000' + hex : '00' + hex);
+      out += "\\u" + (hex.length < 2 ? "000" + hex : "00" + hex);
     } else {
       out += ch;
     }
@@ -127,23 +127,23 @@ export function escapeJsonString(str: string): string {
  * and per-property try/catch guards so returning AE host objects never crashes.
  */
 export function serializeEs3(value: any, seen: any[], depth?: number): string {
-  var currentDepth = typeof depth === 'number' ? depth : 0;
+  var currentDepth = typeof depth === "number" ? depth : 0;
 
-  if (value === null || typeof value === 'undefined') {
-    return 'null';
+  if (value === null || typeof value === "undefined") {
+    return "null";
   }
   var t = typeof value;
-  if (t === 'boolean') {
-    return value ? 'true' : 'false';
+  if (t === "boolean") {
+    return value ? "true" : "false";
   }
-  if (t === 'number') {
-    return isFinite(value) ? String(value) : 'null';
+  if (t === "number") {
+    return isFinite(value) ? String(value) : "null";
   }
-  if (t === 'string') {
+  if (t === "string") {
     return escapeJsonString(value);
   }
-  if (t === 'function') {
-    return 'null';
+  if (t === "function") {
+    return "null";
   }
 
   if (currentDepth > 8) {
@@ -160,22 +160,22 @@ export function serializeEs3(value: any, seen: any[], depth?: number): string {
   var result: string;
   if (isArray(value)) {
     var items: string[] = [];
-    var arrLen = typeof value.length === 'number' ? value.length : 0;
+    var arrLen = typeof value.length === "number" ? value.length : 0;
     for (var i = 0; i < arrLen; i++) {
       var item: any;
       try {
         item = value[i];
       } catch (_itemErr) {
-        items.push('null');
+        items.push("null");
         continue;
       }
-      if (typeof item === 'undefined' || typeof item === 'function') {
-        items.push('null');
+      if (typeof item === "undefined" || typeof item === "function") {
+        items.push("null");
       } else {
         items.push(serializeEs3(item, seen, currentDepth + 1));
       }
     }
-    result = '[' + items.join(',') + ']';
+    result = "[" + items.join(",") + "]";
   } else {
     var pairs: string[] = [];
     var keyCount = 0;
@@ -201,13 +201,15 @@ export function serializeEs3(value: any, seen: any[], depth?: number): string {
         } catch (_propErr) {
           continue;
         }
-        if (typeof propVal !== 'undefined' && typeof propVal !== 'function') {
+        if (typeof propVal !== "undefined" && typeof propVal !== "function") {
           pairs.push(
-            escapeJsonString(String(key)) + ':' + serializeEs3(propVal, seen, currentDepth + 1)
+            escapeJsonString(String(key)) +
+              ":" +
+              serializeEs3(propVal, seen, currentDepth + 1),
           );
         }
       }
-      result = '{' + pairs.join(',') + '}';
+      result = "{" + pairs.join(",") + "}";
     } catch (_iterErr) {
       result = escapeJsonString(String(value));
     }
@@ -222,10 +224,14 @@ export function serializeEs3(value: any, seen: any[], depth?: number): string {
  * is absent (AE ES3) or throws on circular/host objects.
  */
 export function toJson(value: any): string {
-  if (typeof JSON !== 'undefined' && JSON && typeof JSON.stringify === 'function') {
+  if (
+    typeof JSON !== "undefined" &&
+    JSON &&
+    typeof JSON.stringify === "function"
+  ) {
     try {
       var jsonStr = JSON.stringify(value);
-      if (typeof jsonStr === 'string') {
+      if (typeof jsonStr === "string") {
         return jsonStr;
       }
     } catch (_e) {
@@ -239,20 +245,23 @@ export function toJson(value: any): string {
  * Converts a thrown JS/ExtendScript error into a structured EvalErrorInfo record.
  */
 export function formatError(err: any): EvalErrorInfo {
-  if (err && typeof err === 'object') {
+  if (err && typeof err === "object") {
     var info: EvalErrorInfo = {
-      message: typeof err.message === 'string' ? err.message : String(err)
+      message: typeof err.message === "string" ? err.message : String(err),
     };
-    if (typeof err.name === 'string') {
+    if (typeof err.name === "string") {
       info.name = err.name;
     }
-    if (typeof err.line === 'number') {
+    if (typeof err.line === "number") {
       info.line = err.line;
     }
     return info;
   }
   return {
-    message: typeof err === 'string' ? err : String(err || 'Unknown ExtendScript error')
+    message:
+      typeof err === "string"
+        ? err
+        : String(err || "Unknown ExtendScript error"),
   };
 }
 
@@ -264,14 +273,14 @@ export function makeResult<T>(
   action: string,
   startMs: number,
   data: T | null,
-  error: EvalErrorInfo | null
+  error: EvalErrorInfo | null,
 ): string {
   var payload: EvalResult<T> = {
     ok: ok,
     action: action,
     durationMs: nowMs() - startMs,
     data: data,
-    error: error
+    error: error,
   };
   return toJson(payload);
 }
@@ -280,7 +289,7 @@ export function makeResult<T>(
  * Safely returns the global After Effects application object, or null outside AE.
  */
 export function getAeApp(): any {
-  if (typeof app !== 'undefined' && app) {
+  if (typeof app !== "undefined" && app) {
     return app;
   }
   return null;
@@ -290,16 +299,16 @@ export function getAeApp(): any {
  * Determines whether an item is an AE CompItem (supporting both native instanceof and mocks).
  */
 export function isCompItem(item: any): boolean {
-  if (!item || typeof item !== 'object') {
+  if (!item || typeof item !== "object") {
     return false;
   }
-  if (typeof CompItem !== 'undefined' && item instanceof CompItem) {
+  if (typeof CompItem !== "undefined" && item instanceof CompItem) {
     return true;
   }
   return (
-    typeof item.numLayers === 'number' &&
-    typeof item.layer === 'function' &&
-    typeof item.layers !== 'undefined'
+    typeof item.numLayers === "number" &&
+    typeof item.layer === "function" &&
+    typeof item.layers !== "undefined"
   );
 }
 
@@ -322,11 +331,11 @@ export function getActiveComp(aeApp: any): any {
  */
 export function requireActiveComp(aeApp: any): any {
   if (!aeApp || !aeApp.project) {
-    throw new Error('No active After Effects project');
+    throw new Error("No active After Effects project");
   }
   var item = aeApp.project.activeItem;
   if (!isCompItem(item)) {
-    throw new Error('No active composition selected');
+    throw new Error("No active composition selected");
   }
   return item;
 }
@@ -337,7 +346,7 @@ export function requireActiveComp(aeApp: any): any {
 export function getSelectedLayers(comp: any): any[] {
   var result: any[] = [];
   var sel = comp && comp.selectedLayers;
-  if (!sel || typeof sel.length !== 'number') {
+  if (!sel || typeof sel.length !== "number") {
     return result;
   }
   for (var i = 0; i < sel.length; i++) {
@@ -354,7 +363,7 @@ export function getSelectedLayers(comp: any): any[] {
 export function requireSelectedLayers(comp: any): any[] {
   var result = getSelectedLayers(comp);
   if (result.length === 0) {
-    throw new Error('No layers selected in active composition');
+    throw new Error("No layers selected in active composition");
   }
   return result;
 }
@@ -363,7 +372,7 @@ export function requireSelectedLayers(comp: any): any[] {
  * Searches the active AE project for a CompItem matching the trimmed name.
  */
 export function findCompByName(aeApp: any, compName: string): any {
-  if (!aeApp || !aeApp.project || typeof compName !== 'string') {
+  if (!aeApp || !aeApp.project || typeof compName !== "string") {
     return null;
   }
   var targetName = trimStr(compName);
@@ -371,7 +380,10 @@ export function findCompByName(aeApp: any, compName: string): any {
     return null;
   }
   var project = aeApp.project;
-  if (typeof project.numItems === 'number' && typeof project.item === 'function') {
+  if (
+    typeof project.numItems === "number" &&
+    typeof project.item === "function"
+  ) {
     for (var i = 1; i <= project.numItems; i++) {
       var item = project.item(i);
       if (isCompItem(item) && item.name === targetName) {
@@ -394,20 +406,20 @@ export function findCompByName(aeApp: any, compName: string): any {
 export function withUndoGroup<T>(
   action: string,
   undoLabel: string,
-  fn: (aeApp: any) => T
+  fn: (aeApp: any) => T,
 ): string {
   var startMs = nowMs();
   var aeApp = getAeApp();
   if (!aeApp) {
     return makeResult(false, action, startMs, null, {
-      message: 'After Effects app object is not available',
-      name: 'ReferenceError'
+      message: "After Effects app object is not available",
+      name: "ReferenceError",
     });
   }
 
   var undoOpened = false;
   try {
-    if (typeof aeApp.beginUndoGroup === 'function') {
+    if (typeof aeApp.beginUndoGroup === "function") {
       aeApp.beginUndoGroup(undoLabel);
       undoOpened = true;
     }
@@ -416,7 +428,7 @@ export function withUndoGroup<T>(
   } catch (err) {
     return makeResult(false, action, startMs, null, formatError(err));
   } finally {
-    if (undoOpened && typeof aeApp.endUndoGroup === 'function') {
+    if (undoOpened && typeof aeApp.endUndoGroup === "function") {
       aeApp.endUndoGroup();
     }
   }
@@ -432,8 +444,8 @@ export function getTransformGroup(layer: any): any {
   if (layer.transform) {
     return layer.transform;
   }
-  if (typeof layer.property === 'function') {
-    return layer.property('ADBE Transform Group');
+  if (typeof layer.property === "function") {
+    return layer.property("ADBE Transform Group");
   }
   return null;
 }
@@ -442,7 +454,7 @@ export function getTransformGroup(layer: any): any {
  * Looks up a property by primary matchName with an optional display-name fallback.
  */
 export function getProp(group: any, primary: string, fallback?: string): any {
-  if (!group || typeof group.property !== 'function') {
+  if (!group || typeof group.property !== "function") {
     return null;
   }
   var prop = group.property(primary);
@@ -460,7 +472,7 @@ export function readPropValue(prop: any, time: number): any {
   if (!prop) {
     return null;
   }
-  if (typeof prop.valueAtTime === 'function') {
+  if (typeof prop.valueAtTime === "function") {
     return prop.valueAtTime(time, false);
   }
   return prop.value;
@@ -475,12 +487,12 @@ export function writePropValue(prop: any, time: number, value: any): void {
     return;
   }
   if (
-    typeof prop.numKeys === 'number' &&
+    typeof prop.numKeys === "number" &&
     prop.numKeys > 0 &&
-    typeof prop.setValueAtTime === 'function'
+    typeof prop.setValueAtTime === "function"
   ) {
     prop.setValueAtTime(time, value);
-  } else if (typeof prop.setValue === 'function') {
+  } else if (typeof prop.setValue === "function") {
     prop.setValue(value);
   } else {
     prop.value = value;
@@ -494,7 +506,7 @@ export function getSeparatedAxisProp(
   transform: any,
   posProp: any,
   matchName: string,
-  displayName: string
+  displayName: string,
 ): any {
   var axis = getProp(transform, matchName, displayName);
   if (!axis && posProp) {
@@ -508,7 +520,7 @@ export function getSeparatedAxisProp(
  */
 export function isDimensionsSeparated(layer: any): boolean {
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   return Boolean(posProp && posProp.dimensionsSeparated === true);
 }
 
@@ -517,31 +529,46 @@ export function isDimensionsSeparated(layer: any): boolean {
  */
 export function getLayerPosition(layer: any, time: number): number[] {
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
     return [0, 0];
   }
   if (posProp.dimensionsSeparated === true) {
-    var xProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_0', 'X Position');
-    var yProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_1', 'Y Position');
-    var zProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_2', 'Z Position');
+    var xProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_0",
+      "X Position",
+    );
+    var yProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_1",
+      "Y Position",
+    );
+    var zProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_2",
+      "Z Position",
+    );
     var px = xProp ? Number(readPropValue(xProp, time)) || 0 : 0;
     var py = yProp ? Number(readPropValue(yProp, time)) || 0 : 0;
     if (zProp) {
       var pzRaw = readPropValue(zProp, time);
-      if (typeof pzRaw === 'number' && !isNaN(pzRaw)) {
+      if (typeof pzRaw === "number" && !isNaN(pzRaw)) {
         return [px, py, pzRaw];
       }
     }
     return [px, py];
   }
   var val = readPropValue(posProp, time);
-  if (!val || typeof val.length !== 'number') {
+  if (!val || typeof val.length !== "number") {
     return [0, 0];
   }
-  var x = typeof val[0] === 'number' && !isNaN(val[0]) ? val[0] : 0;
-  var y = typeof val[1] === 'number' && !isNaN(val[1]) ? val[1] : 0;
-  if (val.length >= 3 && typeof val[2] === 'number' && !isNaN(val[2])) {
+  var x = typeof val[0] === "number" && !isNaN(val[0]) ? val[0] : 0;
+  var y = typeof val[1] === "number" && !isNaN(val[1]) ? val[1] : 0;
+  if (val.length >= 3 && typeof val[2] === "number" && !isNaN(val[2])) {
     return [x, y, val[2]];
   }
   return [x, y];
@@ -551,15 +578,30 @@ export function getLayerPosition(layer: any, time: number): number[] {
  * Sets a layer's XY position at `time` while preserving Z (for 3D layers) and respecting
  * dimensionsSeparated and keyframed Position properties.
  */
-export function setLayerPositionXY(layer: any, time: number, x: number, y: number): void {
+export function setLayerPositionXY(
+  layer: any,
+  time: number,
+  x: number,
+  y: number,
+): void {
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
     return;
   }
   if (posProp.dimensionsSeparated === true) {
-    var xProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_0', 'X Position');
-    var yProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_1', 'Y Position');
+    var xProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_0",
+      "X Position",
+    );
+    var yProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_1",
+      "Y Position",
+    );
     if (xProp) {
       writePropValue(xProp, time, x);
     }
@@ -569,7 +611,7 @@ export function setLayerPositionXY(layer: any, time: number, x: number, y: numbe
     return;
   }
   var cur = readPropValue(posProp, time);
-  if (cur && cur.length >= 3 && typeof cur[2] === 'number' && !isNaN(cur[2])) {
+  if (cur && cur.length >= 3 && typeof cur[2] === "number" && !isNaN(cur[2])) {
     writePropValue(posProp, time, [x, y, cur[2]]);
   } else {
     writePropValue(posProp, time, [x, y]);
@@ -587,10 +629,10 @@ export function offsetLayerPosition(
   time: number,
   dx: number,
   dy: number,
-  useWorldSpace?: boolean
+  useWorldSpace?: boolean,
 ): void {
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
     return;
   }
@@ -602,8 +644,18 @@ export function offsetLayerPosition(
     localDy = delta[1];
   }
   if (posProp.dimensionsSeparated === true) {
-    var xProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_0', 'X Position');
-    var yProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_1', 'Y Position');
+    var xProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_0",
+      "X Position",
+    );
+    var yProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_1",
+      "Y Position",
+    );
     if (xProp) {
       var curX = Number(readPropValue(xProp, time)) || 0;
       writePropValue(xProp, time, curX + localDx);
@@ -615,9 +667,9 @@ export function offsetLayerPosition(
     return;
   }
   var cur = readPropValue(posProp, time);
-  var curPx = cur && typeof cur[0] === 'number' && !isNaN(cur[0]) ? cur[0] : 0;
-  var curPy = cur && typeof cur[1] === 'number' && !isNaN(cur[1]) ? cur[1] : 0;
-  if (cur && cur.length >= 3 && typeof cur[2] === 'number' && !isNaN(cur[2])) {
+  var curPx = cur && typeof cur[0] === "number" && !isNaN(cur[0]) ? cur[0] : 0;
+  var curPy = cur && typeof cur[1] === "number" && !isNaN(cur[1]) ? cur[1] : 0;
+  if (cur && cur.length >= 3 && typeof cur[2] === "number" && !isNaN(cur[2])) {
     writePropValue(posProp, time, [curPx + localDx, curPy + localDy, cur[2]]);
   } else {
     writePropValue(posProp, time, [curPx + localDx, curPy + localDy]);
@@ -631,37 +683,43 @@ function offsetSeparatedAxisAllKeys(
   worldDx: number,
   worldDy: number,
   fallbackTime: number,
-  useWorldSpace: boolean
+  useWorldSpace: boolean,
 ): void {
   if (!prop) {
     return;
   }
-  var numKeys = typeof prop.numKeys === 'number' ? prop.numKeys : 0;
+  var numKeys = typeof prop.numKeys === "number" ? prop.numKeys : 0;
   if (numKeys > 0) {
     for (var k = 1; k <= numKeys; k++) {
-      var keyTime = typeof prop.keyTime === 'function' ? prop.keyTime(k) : fallbackTime;
-      var delta =
-        useWorldSpace && layer && layer.parent
-          ? worldToParentDelta(layer, keyTime, worldDx, worldDy)[axisIndex]
-          : axisIndex === 0
-            ? worldDx
-            : worldDy;
-      var keyVal = typeof prop.keyValue === 'function' ? prop.keyValue(k) : prop.value;
+      var keyTime =
+        typeof prop.keyTime === "function" ? prop.keyTime(k) : fallbackTime;
+      var delta = 0;
+      if (useWorldSpace && layer && layer.parent) {
+        delta = worldToParentDelta(layer, keyTime, worldDx, worldDy)[axisIndex];
+      } else if (axisIndex === 0) {
+        delta = worldDx;
+      } else {
+        delta = worldDy;
+      }
+      var keyVal =
+        typeof prop.keyValue === "function" ? prop.keyValue(k) : prop.value;
       var nextVal = (Number(keyVal) || 0) + delta;
-      if (typeof prop.setValueAtKey === 'function') {
+      if (typeof prop.setValueAtKey === "function") {
         prop.setValueAtKey(k, nextVal);
-      } else if (typeof prop.setValueAtTime === 'function') {
+      } else if (typeof prop.setValueAtTime === "function") {
         prop.setValueAtTime(keyTime, nextVal);
       }
     }
     return;
   }
-  var staticDelta =
-    useWorldSpace && layer && layer.parent
-      ? worldToParentDelta(layer, fallbackTime, worldDx, worldDy)[axisIndex]
-      : axisIndex === 0
-        ? worldDx
-        : worldDy;
+  var staticDelta = 0;
+  if (useWorldSpace && layer && layer.parent) {
+    staticDelta = worldToParentDelta(layer, fallbackTime, worldDx, worldDy)[axisIndex];
+  } else if (axisIndex === 0) {
+    staticDelta = worldDx;
+  } else {
+    staticDelta = worldDy;
+  }
   var cur = Number(readPropValue(prop, fallbackTime)) || 0;
   writePropValue(prop, fallbackTime, cur + staticDelta);
 }
@@ -677,41 +735,55 @@ export function offsetLayerPositionAllKeys(
   dx: number,
   dy: number,
   fallbackTime?: number,
-  useWorldSpace?: boolean
+  useWorldSpace?: boolean,
 ): void {
-  var t = typeof fallbackTime === 'number' ? fallbackTime : 0;
+  var t = typeof fallbackTime === "number" ? fallbackTime : 0;
   var worldSpace = useWorldSpace !== false;
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
     return;
   }
   if (posProp.dimensionsSeparated === true) {
-    var xProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_0', 'X Position');
-    var yProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_1', 'Y Position');
+    var xProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_0",
+      "X Position",
+    );
+    var yProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_1",
+      "Y Position",
+    );
     offsetSeparatedAxisAllKeys(layer, xProp, 0, dx, dy, t, worldSpace);
     offsetSeparatedAxisAllKeys(layer, yProp, 1, dx, dy, t, worldSpace);
     return;
   }
 
-  var numKeys = typeof posProp.numKeys === 'number' ? posProp.numKeys : 0;
+  var numKeys = typeof posProp.numKeys === "number" ? posProp.numKeys : 0;
   if (numKeys > 0) {
     for (var k = 1; k <= numKeys; k++) {
-      var keyTime = typeof posProp.keyTime === 'function' ? posProp.keyTime(k) : t;
+      var keyTime =
+        typeof posProp.keyTime === "function" ? posProp.keyTime(k) : t;
       var deltaXY: [number, number] =
         worldSpace && layer && layer.parent
           ? worldToParentDelta(layer, keyTime, dx, dy)
           : [dx, dy];
-      var val = typeof posProp.keyValue === 'function' ? posProp.keyValue(k) : posProp.value;
-      var px = val && typeof val[0] === 'number' && !isNaN(val[0]) ? val[0] : 0;
-      var py = val && typeof val[1] === 'number' && !isNaN(val[1]) ? val[1] : 0;
+      var val =
+        typeof posProp.keyValue === "function"
+          ? posProp.keyValue(k)
+          : posProp.value;
+      var px = val && typeof val[0] === "number" && !isNaN(val[0]) ? val[0] : 0;
+      var py = val && typeof val[1] === "number" && !isNaN(val[1]) ? val[1] : 0;
       var nextVal: number[] =
-        val && val.length >= 3 && typeof val[2] === 'number' && !isNaN(val[2])
+        val && val.length >= 3 && typeof val[2] === "number" && !isNaN(val[2])
           ? [px + deltaXY[0], py + deltaXY[1], val[2]]
           : [px + deltaXY[0], py + deltaXY[1]];
-      if (typeof posProp.setValueAtKey === 'function') {
+      if (typeof posProp.setValueAtKey === "function") {
         posProp.setValueAtKey(k, nextVal);
-      } else if (typeof posProp.setValueAtTime === 'function') {
+      } else if (typeof posProp.setValueAtTime === "function") {
         posProp.setValueAtTime(keyTime, nextVal);
       }
     }
@@ -726,20 +798,20 @@ export function offsetLayerPositionAllKeys(
  * falling back to layer.width / layer.height for Null, Camera, Light, or zero-rect layers.
  */
 export function getLayerBounds(layer: any, time: number): LayerBounds {
-  if (layer && typeof layer.sourceRectAtTime === 'function') {
+  if (layer && typeof layer.sourceRectAtTime === "function") {
     try {
       var rect = layer.sourceRectAtTime(time, false);
       if (
         rect &&
-        typeof rect.width === 'number' &&
-        typeof rect.height === 'number' &&
+        typeof rect.width === "number" &&
+        typeof rect.height === "number" &&
         (rect.width > 0 || rect.height > 0)
       ) {
         return {
-          left: typeof rect.left === 'number' ? rect.left : 0,
-          top: typeof rect.top === 'number' ? rect.top : 0,
+          left: typeof rect.left === "number" ? rect.left : 0,
+          top: typeof rect.top === "number" ? rect.top : 0,
           width: rect.width,
-          height: rect.height
+          height: rect.height,
         };
       }
     } catch (_err) {
@@ -749,8 +821,8 @@ export function getLayerBounds(layer: any, time: number): LayerBounds {
   return {
     left: 0,
     top: 0,
-    width: layer && typeof layer.width === 'number' ? layer.width : 0,
-    height: layer && typeof layer.height === 'number' ? layer.height : 0
+    width: layer && typeof layer.width === "number" ? layer.width : 0,
+    height: layer && typeof layer.height === "number" ? layer.height : 0,
   };
 }
 
@@ -758,13 +830,13 @@ export function getLayerBounds(layer: any, time: number): LayerBounds {
  * Reads a layer's [scaleX, scaleY] percentage values at `time` (defaults to [100, 100]).
  */
 export function readLayerScale(transform: any, time: number): number[] {
-  var scaleProp = getProp(transform, 'ADBE Scale', 'Scale');
+  var scaleProp = getProp(transform, "ADBE Scale", "Scale");
   var val = readPropValue(scaleProp, time);
-  if (!val || typeof val.length !== 'number') {
+  if (!val || typeof val.length !== "number") {
     return [100, 100];
   }
-  var sx = typeof val[0] === 'number' && !isNaN(val[0]) ? val[0] : 100;
-  var sy = typeof val[1] === 'number' && !isNaN(val[1]) ? val[1] : 100;
+  var sx = typeof val[0] === "number" && !isNaN(val[0]) ? val[0] : 100;
+  var sy = typeof val[1] === "number" && !isNaN(val[1]) ? val[1] : 100;
   return [sx, sy];
 }
 
@@ -772,29 +844,29 @@ export function readLayerScale(transform: any, time: number): number[] {
  * Reads a layer's 2D Z-Rotation angle in degrees at `time` (defaults to 0).
  */
 export function readLayerRotationZ(transform: any, time: number): number {
-  var rotProp = getProp(transform, 'ADBE Rotate Z', 'Rotation');
+  var rotProp = getProp(transform, "ADBE Rotate Z", "Rotation");
   if (!rotProp) {
-    rotProp = getProp(transform, 'Z Rotation');
+    rotProp = getProp(transform, "Z Rotation");
   }
   if (!rotProp) {
     return 0;
   }
   var val = readPropValue(rotProp, time);
-  return typeof val === 'number' && !isNaN(val) ? val : 0;
+  return typeof val === "number" && !isNaN(val) ? val : 0;
 }
 
 /**
  * Reads a layer's Anchor Point at `time` (preserving 3D Z when present).
  */
 export function readAnchorPoint(transform: any, time: number): number[] {
-  var anchorProp = getProp(transform, 'ADBE Anchor Point', 'Anchor Point');
+  var anchorProp = getProp(transform, "ADBE Anchor Point", "Anchor Point");
   var val = readPropValue(anchorProp, time);
-  if (!val || typeof val.length !== 'number') {
+  if (!val || typeof val.length !== "number") {
     return [0, 0];
   }
-  var ax = typeof val[0] === 'number' && !isNaN(val[0]) ? val[0] : 0;
-  var ay = typeof val[1] === 'number' && !isNaN(val[1]) ? val[1] : 0;
-  if (val.length >= 3 && typeof val[2] === 'number' && !isNaN(val[2])) {
+  var ax = typeof val[0] === "number" && !isNaN(val[0]) ? val[0] : 0;
+  var ay = typeof val[1] === "number" && !isNaN(val[1]) ? val[1] : 0;
+  if (val.length >= 3 && typeof val[2] === "number" && !isNaN(val[2])) {
     return [ax, ay, val[2]];
   }
   return [ax, ay];
@@ -814,7 +886,10 @@ function containsObjRef(list: any[], target: any): boolean {
  * M_L = T(P) * R(rotZ) * S(scale) * T(-Anchor) at `time`.
  * AE ExtendScript lacks a native toComp() method, so matrix composition is required.
  */
-export function getLayerLocalToParentMatrix(layer: any, time: number): Matrix2D {
+export function getLayerLocalToParentMatrix(
+  layer: any,
+  time: number,
+): Matrix2D {
   var transform = getTransformGroup(layer);
   var pos = getLayerPosition(layer, time);
   var anchor = readAnchorPoint(transform, time);
@@ -847,7 +922,7 @@ export function multiplyMatrix2D(m1: Matrix2D, m2: Matrix2D): Matrix2D {
     m1[0] * m2[2] + m1[2] * m2[3],
     m1[1] * m2[2] + m1[3] * m2[3],
     m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
-    m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+    m1[1] * m2[4] + m1[3] * m2[5] + m1[5],
   ];
 }
 
@@ -881,17 +956,21 @@ export function getParentChainMatrix(layer: any, time: number): Matrix2D {
 export function getLayerWorldMatrix(layer: any, time: number): Matrix2D {
   return multiplyMatrix2D(
     getParentChainMatrix(layer, time),
-    getLayerLocalToParentMatrix(layer, time)
+    getLayerLocalToParentMatrix(layer, time),
   );
 }
 
 /**
  * Applies a 2D affine matrix to local point (x, y), returning [x', y'].
  */
-export function transformPoint2D(matrix: Matrix2D, x: number, y: number): [number, number] {
+export function transformPoint2D(
+  matrix: Matrix2D,
+  x: number,
+  y: number,
+): [number, number] {
   return [
     matrix[0] * x + matrix[2] * y + matrix[4],
-    matrix[1] * x + matrix[3] * y + matrix[5]
+    matrix[1] * x + matrix[3] * y + matrix[5],
   ];
 }
 
@@ -904,7 +983,7 @@ export function worldToParentDelta(
   layer: any,
   time: number,
   worldDx: number,
-  worldDy: number
+  worldDy: number,
 ): [number, number] {
   if (!layer || !layer.parent) {
     return [worldDx, worldDy];
@@ -916,7 +995,7 @@ export function worldToParentDelta(
   }
   return [
     (pm[3] * worldDx - pm[2] * worldDy) / det,
-    (-pm[1] * worldDx + pm[0] * worldDy) / det
+    (-pm[1] * worldDx + pm[0] * worldDy) / det,
   ];
 }
 
@@ -925,7 +1004,10 @@ export function worldToParentDelta(
  * (world) coordinate space (AE ExtendScript has no toComp() method), composing the full
  * parent-chain 2D affine matrix (sourceRectAtTime, Anchor Point, Scale, Z-Rotation, and ancestors).
  */
-export function getLayerVisualWorldBounds(layer: any, time: number): WorldBounds {
+export function getLayerVisualWorldBounds(
+  layer: any,
+  time: number,
+): WorldBounds {
   var worldMatrix = getLayerWorldMatrix(layer, time);
   var rect = getLayerBounds(layer, time);
 
@@ -933,7 +1015,7 @@ export function getLayerVisualWorldBounds(layer: any, time: number): WorldBounds
     [rect.left, rect.top],
     [rect.left + rect.width, rect.top],
     [rect.left + rect.width, rect.top + rect.height],
-    [rect.left, rect.top + rect.height]
+    [rect.left, rect.top + rect.height],
   ];
 
   var minX = 0;
@@ -966,7 +1048,7 @@ export function getLayerVisualWorldBounds(layer: any, time: number): WorldBounds
     right: maxX,
     bottom: maxY,
     centerX: (minX + maxX) / 2,
-    centerY: (minY + maxY) / 2
+    centerY: (minY + maxY) / 2,
   };
 }
 
@@ -981,12 +1063,12 @@ export function isThreeDLayer(layer: any): boolean {
  * Reads a layer's Z Scale percentage at `time` (ADBE Scale[2], defaults to 100).
  */
 export function readLayerScaleZ(transform: any, time: number): number {
-  var scaleProp = getProp(transform, 'ADBE Scale', 'Scale');
+  var scaleProp = getProp(transform, "ADBE Scale", "Scale");
   var val = readPropValue(scaleProp, time);
-  if (!val || typeof val.length !== 'number' || val.length < 3) {
+  if (!val || typeof val.length !== "number" || val.length < 3) {
     return 100;
   }
-  return typeof val[2] === 'number' && !isNaN(val[2]) ? val[2] : 100;
+  return typeof val[2] === "number" && !isNaN(val[2]) ? val[2] : 100;
 }
 
 /**
@@ -994,23 +1076,28 @@ export function readLayerScaleZ(transform: any, time: number): number {
  */
 export function getLayerPositionZ(layer: any, time: number): number {
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
     return 0;
   }
   if (posProp.dimensionsSeparated === true) {
-    var zProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_2', 'Z Position');
+    var zProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_2",
+      "Z Position",
+    );
     if (!zProp) {
       return 0;
     }
     var sepVal = readPropValue(zProp, time);
-    return typeof sepVal === 'number' && !isNaN(sepVal) ? sepVal : 0;
+    return typeof sepVal === "number" && !isNaN(sepVal) ? sepVal : 0;
   }
   var val = readPropValue(posProp, time);
-  if (!val || typeof val.length !== 'number' || val.length < 3) {
+  if (!val || typeof val.length !== "number" || val.length < 3) {
     return 0;
   }
-  return typeof val[2] === 'number' && !isNaN(val[2]) ? val[2] : 0;
+  return typeof val[2] === "number" && !isNaN(val[2]) ? val[2] : 0;
 }
 
 /**
@@ -1077,34 +1164,44 @@ export function offsetLayerZ(
   layer: any,
   time: number,
   dz: number,
-  useAllKeys?: boolean
+  useAllKeys?: boolean,
 ): void {
   var transform = getTransformGroup(layer);
-  var posProp = getProp(transform, 'ADBE Position', 'Position');
+  var posProp = getProp(transform, "ADBE Position", "Position");
   if (!posProp) {
     return;
   }
 
   if (posProp.dimensionsSeparated === true) {
-    var zProp = getSeparatedAxisProp(transform, posProp, 'ADBE Position_2', 'Z Position');
+    var zProp = getSeparatedAxisProp(
+      transform,
+      posProp,
+      "ADBE Position_2",
+      "Z Position",
+    );
     if (!zProp) {
       return;
     }
-    var sepNumKeys = typeof zProp.numKeys === 'number' ? zProp.numKeys : 0;
+    var sepNumKeys = typeof zProp.numKeys === "number" ? zProp.numKeys : 0;
     if (useAllKeys === true && sepNumKeys > 0) {
       for (var k = 1; k <= sepNumKeys; k++) {
-        var sepKeyTime = typeof zProp.keyTime === 'function' ? zProp.keyTime(k) : time;
+        var sepKeyTime =
+          typeof zProp.keyTime === "function" ? zProp.keyTime(k) : time;
         var sepParentScaleZ = getParentChainScaleZ(layer, sepKeyTime);
         if (!isFinite(sepParentScaleZ) || Math.abs(sepParentScaleZ) <= 1e-8) {
           continue;
         }
         var sepLocalDz = dz / sepParentScaleZ;
-        var sepKeyRaw = typeof zProp.keyValue === 'function' ? zProp.keyValue(k) : zProp.value;
-        var sepKeyZ = typeof sepKeyRaw === 'number' && !isNaN(sepKeyRaw) ? sepKeyRaw : 0;
+        var sepKeyRaw =
+          typeof zProp.keyValue === "function"
+            ? zProp.keyValue(k)
+            : zProp.value;
+        var sepKeyZ =
+          typeof sepKeyRaw === "number" && !isNaN(sepKeyRaw) ? sepKeyRaw : 0;
         var nextSepZ = sepKeyZ + sepLocalDz;
-        if (typeof zProp.setValueAtKey === 'function') {
+        if (typeof zProp.setValueAtKey === "function") {
           zProp.setValueAtKey(k, nextSepZ);
-        } else if (typeof zProp.setValueAtTime === 'function') {
+        } else if (typeof zProp.setValueAtTime === "function") {
           zProp.setValueAtTime(sepKeyTime, nextSepZ);
         }
       }
@@ -1116,31 +1213,44 @@ export function offsetLayerZ(
     }
     var localDz = dz / parentScaleZ;
     var curRaw = readPropValue(zProp, time);
-    var curZ = typeof curRaw === 'number' && !isNaN(curRaw) ? curRaw : 0;
+    var curZ = typeof curRaw === "number" && !isNaN(curRaw) ? curRaw : 0;
     writePropValue(zProp, time, curZ + localDz);
     return;
   }
 
-  var numKeys = typeof posProp.numKeys === 'number' ? posProp.numKeys : 0;
+  var numKeys = typeof posProp.numKeys === "number" ? posProp.numKeys : 0;
   if (useAllKeys === true && numKeys > 0) {
     for (var j = 1; j <= numKeys; j++) {
-      var keyTime = typeof posProp.keyTime === 'function' ? posProp.keyTime(j) : time;
+      var keyTime =
+        typeof posProp.keyTime === "function" ? posProp.keyTime(j) : time;
       var keyParentScaleZ = getParentChainScaleZ(layer, keyTime);
       if (!isFinite(keyParentScaleZ) || Math.abs(keyParentScaleZ) <= 1e-8) {
         continue;
       }
       var keyLocalDz = dz / keyParentScaleZ;
-      var keyVal = typeof posProp.keyValue === 'function' ? posProp.keyValue(j) : posProp.value;
-      var kx = keyVal && typeof keyVal[0] === 'number' && !isNaN(keyVal[0]) ? keyVal[0] : 0;
-      var ky = keyVal && typeof keyVal[1] === 'number' && !isNaN(keyVal[1]) ? keyVal[1] : 0;
+      var keyVal =
+        typeof posProp.keyValue === "function"
+          ? posProp.keyValue(j)
+          : posProp.value;
+      var kx =
+        keyVal && typeof keyVal[0] === "number" && !isNaN(keyVal[0])
+          ? keyVal[0]
+          : 0;
+      var ky =
+        keyVal && typeof keyVal[1] === "number" && !isNaN(keyVal[1])
+          ? keyVal[1]
+          : 0;
       var kz =
-        keyVal && keyVal.length >= 3 && typeof keyVal[2] === 'number' && !isNaN(keyVal[2])
+        keyVal &&
+        keyVal.length >= 3 &&
+        typeof keyVal[2] === "number" &&
+        !isNaN(keyVal[2])
           ? keyVal[2]
           : 0;
       var nextKeyVal = [kx, ky, kz + keyLocalDz];
-      if (typeof posProp.setValueAtKey === 'function') {
+      if (typeof posProp.setValueAtKey === "function") {
         posProp.setValueAtKey(j, nextKeyVal);
-      } else if (typeof posProp.setValueAtTime === 'function') {
+      } else if (typeof posProp.setValueAtTime === "function") {
         posProp.setValueAtTime(keyTime, nextKeyVal);
       }
     }
@@ -1153,26 +1263,30 @@ export function offsetLayerZ(
   }
   var staticLocalDz = dz / staticParentScaleZ;
   var cur = readPropValue(posProp, time);
-  var curPx = cur && typeof cur[0] === 'number' && !isNaN(cur[0]) ? cur[0] : 0;
-  var curPy = cur && typeof cur[1] === 'number' && !isNaN(cur[1]) ? cur[1] : 0;
+  var curPx = cur && typeof cur[0] === "number" && !isNaN(cur[0]) ? cur[0] : 0;
+  var curPy = cur && typeof cur[1] === "number" && !isNaN(cur[1]) ? cur[1] : 0;
   var curPz =
-    cur && cur.length >= 3 && typeof cur[2] === 'number' && !isNaN(cur[2]) ? cur[2] : 0;
+    cur && cur.length >= 3 && typeof cur[2] === "number" && !isNaN(cur[2])
+      ? cur[2]
+      : 0;
   writePropValue(posProp, time, [curPx, curPy, curPz + staticLocalDz]);
 }
 
 /**
  * Maps a 9-grid / bottom position token to normalized [nx, ny] factors in [0, 1].
  */
-export function resolveAnchorFactors(position: AnchorGridPosition): number[] | null {
-  if (position === 'tl') return [0, 0];
-  if (position === 'tc') return [0.5, 0];
-  if (position === 'tr') return [1, 0];
-  if (position === 'ml') return [0, 0.5];
-  if (position === 'mc') return [0.5, 0.5];
-  if (position === 'mr') return [1, 0.5];
-  if (position === 'bl') return [0, 1];
-  if (position === 'bc' || position === 'bottom') return [0.5, 1];
-  if (position === 'br') return [1, 1];
+export function resolveAnchorFactors(
+  position: AnchorGridPosition,
+): number[] | null {
+  if (position === "tl") return [0, 0];
+  if (position === "tc") return [0.5, 0];
+  if (position === "tr") return [1, 0];
+  if (position === "ml") return [0, 0.5];
+  if (position === "mc") return [0.5, 0.5];
+  if (position === "mr") return [1, 0.5];
+  if (position === "bl") return [0, 1];
+  if (position === "bc" || position === "bottom") return [0.5, 1];
+  if (position === "br") return [1, 1];
   return null;
 }
 
@@ -1181,39 +1295,39 @@ export function resolveAnchorFactors(position: AnchorGridPosition): number[] | n
  */
 export function getLayerType(layer: any): string {
   if (!layer) {
-    return 'AVLayer';
+    return "AVLayer";
   }
-  if (typeof TextLayer !== 'undefined' && layer instanceof TextLayer) {
-    return 'TextLayer';
+  if (typeof TextLayer !== "undefined" && layer instanceof TextLayer) {
+    return "TextLayer";
   }
-  if (typeof ShapeLayer !== 'undefined' && layer instanceof ShapeLayer) {
-    return 'ShapeLayer';
+  if (typeof ShapeLayer !== "undefined" && layer instanceof ShapeLayer) {
+    return "ShapeLayer";
   }
-  if (typeof CameraLayer !== 'undefined' && layer instanceof CameraLayer) {
-    return 'CameraLayer';
+  if (typeof CameraLayer !== "undefined" && layer instanceof CameraLayer) {
+    return "CameraLayer";
   }
-  if (typeof LightLayer !== 'undefined' && layer instanceof LightLayer) {
-    return 'LightLayer';
+  if (typeof LightLayer !== "undefined" && layer instanceof LightLayer) {
+    return "LightLayer";
   }
   if (layer.nullLayer === true) {
-    return 'NullLayer';
+    return "NullLayer";
   }
   if (layer.adjustmentLayer === true) {
-    return 'AdjustmentLayer';
+    return "AdjustmentLayer";
   }
-  if (typeof AVLayer !== 'undefined' && layer instanceof AVLayer) {
-    return 'AVLayer';
+  if (typeof AVLayer !== "undefined" && layer instanceof AVLayer) {
+    return "AVLayer";
   }
-  if (typeof layer.type === 'string' && layer.type.length > 0) {
+  if (typeof layer.type === "string" && layer.type.length > 0) {
     return layer.type;
   }
-  if (typeof layer.property === 'function') {
-    if (layer.property('ADBE Text Properties')) {
-      return 'TextLayer';
+  if (typeof layer.property === "function") {
+    if (layer.property("ADBE Text Properties")) {
+      return "TextLayer";
     }
-    if (layer.property('ADBE Root Vectors Group')) {
-      return 'ShapeLayer';
+    if (layer.property("ADBE Root Vectors Group")) {
+      return "ShapeLayer";
     }
   }
-  return 'AVLayer';
+  return "AVLayer";
 }
